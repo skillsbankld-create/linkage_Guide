@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linkage! — الدليل التفاعلي الشامل والإجابة النموذجية | Skills Bank</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sb-navy: #080828;
+      --sb-navy-soft: #0f1042;
+      --sb-ice: #EBF4FF;
+      --sb-blue: #4D88E8;
+      --sb-gold: #FFBC3A;
+      --sb-coral: #F26A44;
+      --sb-teal: #40BDA9;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: var(--sb-navy);
+      color: var(--sb-ice);
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    html[lang="en"] body { font-family: 'Inter', 'Cairo', system-ui, sans-serif; }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .app-layer { position: relative; z-index: 1; }
+
+    .glass-card {
+      background: rgba(14, 17, 54, 0.88);
+      border: 1px solid rgba(235, 244, 255, 0.09);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    }
+    .glass-card-strong {
+      background: rgba(18, 22, 68, 0.94);
+      border: 1px solid rgba(235, 244, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    }
+
+    /* Full 1 -> 3 -> 9 -> 27 Tree Viewport */
+    #tree-viewport {
+      position: relative;
+      width: 100%;
+      overflow: auto;
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at 50% 0%, rgba(77, 136, 232, 0.11), rgba(8, 8, 40, 0.86));
+      border: 1px solid rgba(235, 244, 255, 0.14);
+      padding: 14px;
+      cursor: grab;
+      max-height: 76vh;
+    }
+    #tree-viewport:active { cursor: grabbing; }
+    #tree-scale-wrapper {
+      transform-origin: top left;
+      transition: transform 0.2s ease;
+    }
+    #tree-stage {
+      position: relative;
+      width: 2970px;
+      height: 820px;
+      direction: ltr;
+      overflow: visible;
+    }
+    #tree-svg {
+      position: absolute;
+      inset: 0;
+      width: 2970px;
+      height: 820px;
+      pointer-events: none;
+    }
+    .tree-edge {
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke 0.22s ease, opacity 0.22s ease, stroke-width 0.22s ease;
+    }
+    .tree-edge-active {
+      stroke-dasharray: 9 6;
+      animation: dashFlow 1.05s linear infinite;
+    }
+    @keyframes dashFlow { to { stroke-dashoffset: -30; } }
+
+    .tree-node {
+      position: absolute;
+      transform: translateX(-50%) scale(1);
+      transform-origin: center center;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+      background: rgba(16, 20, 62, 0.96);
+      border: 1.5px solid rgba(235, 244, 255, 0.16);
+      color: #EBF4FF;
+      text-align: center;
+      padding: 8px 10px;
+      line-height: 1.3;
+      will-change: transform;
+    }
+    .tree-node:hover, .tree-node:focus-visible {
+      transform: translateX(-50%) scale(1.26);
+      background: rgba(24, 30, 88, 0.99);
+      border-color: #EBF4FF !important;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78), 0 0 0 3px rgba(77, 136, 232, 0.45);
+      z-index: 60 !important;
+      opacity: 1 !important;
+      outline: none;
+    }
+    .tree-node.tree-node-end:hover, .tree-node.tree-node-end:focus-visible {
+      transform: translateX(-50%) scale(1.52);
+      z-index: 70 !important;
+    }
+    .tree-node.is-active {
+      z-index: 15;
+      box-shadow: 0 0 0 2px rgba(77, 136, 232, 0.55), 0 10px 24px rgba(0, 0, 0, 0.48);
+    }
+    .tree-node.is-dimmed { opacity: 0.55; }
+    .tree-node.is-dimmed:hover { opacity: 1; }
+
+    .meter-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(235, 244, 255, 0.12);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .fade-in { animation: fadeUp 0.26s ease both; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(8, 8, 40, 0.65); }
+    ::-webkit-scrollbar-thumb { background: rgba(77, 136, 232, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(64, 189, 169, 0.72); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tree-edge-active, .fade-in { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#40BDA9] selection:text-[#080828]">
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-40 border-b border-[#EBF4FF]/10 bg-[#080828]/88 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#overview" class="flex items-center gap-3 shrink-0 group">
+        <svg class="h-8 w-auto text-[#EBF4FF] group-hover:text-[#FFBC3A] transition-colors" viewBox="0 0 99 33" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Skills Bank Logo">
+          <path d="M31.7043 0.694367V8.00083C31.7043 8.10685 31.6167 8.1952 31.5073 8.1952H28.3776C28.2682 8.1952 28.185 8.10685 28.185 8.00083V4.1709C28.185 4.15765 28.1719 4.1444 28.1543 4.1444H24.2805C24.1754 4.1444 24.0879 4.05605 24.0879 3.95003V0.694367C24.0879 0.588349 24.1754 0.5 24.2805 0.5H31.5073C31.6167 0.5 31.7043 0.588349 31.7043 0.694367Z" fill="currentColor"/>
+          <path d="M31.7043 12.648V32.1775C31.7043 32.3542 31.5599 32.5 31.3848 32.5H0.315161C0.140072 32.5 0 32.3542 0 32.1775V0.822473C0 0.645775 0.140072 0.5 0.315161 0.5H19.8333C20.0084 0.5 20.1484 0.645775 20.1484 0.822473V12.3299H31.3848C31.5599 12.3299 31.7043 12.4713 31.7043 12.648Z" fill="currentColor"/>
+          <path d="M40.9531 15.0249C39.173 15.0249 37.7416 14.7952 36.659 14.3358V12.264C37.2718 12.4937 37.9298 12.6807 38.6331 12.825C39.3393 12.9693 40.0411 13.0415 40.7386 13.0415C41.8329 13.0415 42.6543 12.9119 43.2029 12.6527C43.7516 12.3936 44.0259 11.8767 44.0259 11.1022C44.0259 10.6281 43.9121 10.2482 43.6844 9.96252C43.4568 9.67391 43.0789 9.42506 42.5507 9.21597C42.0255 9.00982 41.3003 8.79189 40.3753 8.56219C38.8957 8.17345 37.8569 7.68017 37.2587 7.08234C36.6604 6.48746 36.3613 5.66581 36.3613 4.6174C36.3613 3.39524 36.802 2.4396 37.6833 1.75048C38.5675 1.06136 39.885 0.716797 41.6359 0.716797C42.4326 0.716797 43.1825 0.774223 43.8858 0.889077C44.592 1.00393 45.1435 1.13351 45.5404 1.27781V3.34518C44.4607 2.92994 43.2657 2.72232 41.9554 2.72232C40.9312 2.72232 40.1345 2.85779 39.5655 3.12872C38.9935 3.40261 38.7075 3.89883 38.7075 4.6174C38.7075 5.03264 38.8082 5.36984 39.0096 5.629C39.208 5.88816 39.5523 6.1105 40.0426 6.29603C40.5358 6.48451 41.2157 6.69361 42.0824 6.92331C43.2059 7.20897 44.0784 7.55059 44.7 7.94816C45.3186 8.34279 45.752 8.8022 46 9.3264C46.248 9.85061 46.3721 10.4425 46.3721 11.1022C46.3721 12.3244 45.9241 13.283 45.0283 13.978C44.1324 14.6759 42.774 15.0249 40.9531 15.0249Z" fill="currentColor"/>
+          <path d="M48.6348 14.8088V0.933594H50.9635V7.31239L56.8114 0.933594H59.5034L54.4434 6.53492L59.7179 14.8088H57.2404L52.9901 8.0236L50.9635 10.2191V14.8088H48.6348Z" fill="currentColor"/>
+          <path d="M61.9805 14.8088V0.933594H64.3048V14.8088H61.9805Z" fill="currentColor"/>
+          <path d="M66.998 14.8088V0.933594H69.3267V12.9976H76.3697V14.8088H66.998Z" fill="currentColor"/>
+          <path d="M78.2031 14.8088V0.933594H80.5318V12.9976H87.5792V14.8088H78.2031Z" fill="currentColor"/>
+          <path d="M93.5761 15.0249C91.796 15.0249 90.3661 14.7952 89.2864 14.3358V12.264C89.8963 12.4937 90.5543 12.6807 91.2605 12.825C91.9638 12.9693 92.6642 13.0415 93.3616 13.0415C94.4588 13.0415 95.2818 12.9119 95.8304 12.6527C96.3761 12.3936 96.6489 11.8767 96.6489 11.1022C96.6489 10.6281 96.5351 10.2482 96.3075 9.96252C96.0799 9.67391 95.7034 9.42506 95.1782 9.21597C94.65 9.00982 93.9234 8.79189 92.9983 8.56219C91.5188 8.17345 90.4799 7.68017 89.8817 7.08234C89.2835 6.48746 88.9844 5.66581 88.9844 4.6174C88.9844 3.39524 89.4265 2.4396 90.3107 1.75048C91.192 1.06136 92.5081 0.716797 94.2589 0.716797C95.0556 0.716797 95.807 0.774223 96.5132 0.889077C97.2165 1.00393 97.768 1.13351 98.1678 1.27781V3.34518C97.0852 2.92994 95.8887 2.72232 94.5785 2.72232C93.5542 2.72232 92.7576 2.85779 92.1885 3.12872C91.6195 3.40261 91.3349 3.89883 91.3349 4.6174C91.3349 5.03264 91.4342 5.36984 91.6326 5.629C91.834 5.88816 92.1798 6.1105 92.67 6.29603C93.1603 6.48451 93.8402 6.69361 94.7098 6.92331C95.8333 7.20897 96.7044 7.55059 97.323 7.94816C97.9417 8.34279 98.3765 8.8022 98.6274 9.3264C98.8755 9.85061 98.9995 10.4425 98.9995 11.1022C98.9995 12.3244 98.5516 13.283 97.6557 13.978C96.7569 14.6759 95.397 15.0249 93.5761 15.0249Z" fill="currentColor"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M36.791 32.4963V18.6211H43.4488C44.8145 18.6211 45.8256 18.945 46.4822 19.5929C47.1359 20.2379 47.4627 21.1493 47.4627 22.3273C47.4627 23.0754 47.3139 23.7041 47.0162 24.2136C46.7157 24.7231 46.3173 25.1074 45.8213 25.3665C46.4895 25.5521 47.0192 25.8863 47.4102 26.3693C47.8012 26.8493 47.9967 27.5561 47.9967 28.4897C47.9967 29.8414 47.6378 30.8471 46.9199 31.5068C46.1992 32.1665 45.1428 32.4963 43.7508 32.4963H36.791ZM39.1153 24.5493H43.1293C43.9113 24.5493 44.4702 24.3652 44.8057 23.9971C45.1413 23.632 45.3091 23.1401 45.3091 22.5217C45.3091 21.8031 45.1384 21.2686 44.797 20.9182C44.4526 20.5648 43.8121 20.3881 42.8754 20.3881H39.1153V24.5493ZM39.1153 30.7779H43.2562C44.082 30.7779 44.6876 30.6012 45.0728 30.2478C45.4579 29.8974 45.6505 29.2833 45.6505 28.4057C45.6505 27.6901 45.4609 27.1556 45.0815 26.8022C44.7051 26.4518 44.0193 26.2765 43.0242 26.2765H39.1153V30.7779Z" fill="currentColor"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M49.1074 32.4963L54.3601 18.6211H56.9646L62.1735 32.4963H59.7791L58.4134 28.9226H52.885L51.5193 32.4963H49.1074ZM53.2483 27.1114H58.0326L55.6383 20.7547L53.2483 27.1114Z" fill="currentColor"/>
+          <path d="M64.4551 32.4963V18.6211H66.508L73.6779 28.8342V18.6211H75.9847V32.4963H73.9362L66.7838 22.3052V32.4963H64.4551Z" fill="currentColor"/>
+          <path d="M78.6992 32.4963V18.6211H81.0235V24.9999L86.8759 18.6211H89.5635L84.5034 24.2224L89.778 32.4963H87.3005L83.0546 25.7111L81.0235 27.9066V32.4963H78.6992Z" fill="currentColor"/>
+        </svg>
+        <div class="hidden sm:block border-s border-[#EBF4FF]/20 ps-3">
+          <div class="text-sm font-extrabold tracking-wide text-[#EBF4FF]" data-i18n="brandTitle">Linkage! — عبور خط الزوال</div>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-1 bg-[#EBF4FF]/5 rounded-full p-1 border border-[#EBF4FF]/10 text-xs font-bold">
+        <a href="#overview" class="px-3 py-1.5 rounded-full hover:bg-[#4D88E8]/25 transition" data-i18n="navOverview">فكرة اللعبة</a>
+        <a href="#model-answer" class="px-3 py-1.5 rounded-full bg-[#4D88E8]/20 text-[#EBF4FF] hover:bg-[#4D88E8]/35 transition" data-i18n="navModelAnswer">الإجابة النموذجية (9/9)</a>
+        <a href="#metrics" class="px-3 py-1.5 rounded-full hover:bg-[#4D88E8]/25 transition" data-i18n="navMetrics">المؤشرات الثلاثة</a>
+        <a href="#flowchart" class="px-3 py-1.5 rounded-full hover:bg-[#4D88E8]/25 transition" data-i18n="navTree">شجرة القرارات (27)</a>
+        <a href="#scoring" class="px-3 py-1.5 rounded-full hover:bg-[#4D88E8]/25 transition" data-i18n="navScoring">النقاط والجسور</a>
+        <a href="#runbook" class="px-3 py-1.5 rounded-full hover:bg-[#4D88E8]/25 transition" data-i18n="navRunbook">دليل المدرب</a>
+      </nav>
+
+      <button id="lang-toggle" type="button" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#EBF4FF]/8 border border-[#EBF4FF]/20 text-[#EBF4FF] hover:bg-[#4D88E8]/25 hover:border-[#4D88E8]/60 transition cursor-pointer">
+        <span id="lang-toggle-label">English</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-layer max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-14">
+
+    <!-- SECTION 1: OVERVIEW & LEARNING OUTCOMES -->
+    <section id="overview" class="space-y-6">
+      <div class="glass-card-strong rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute -top-24 -end-24 w-72 h-72 rounded-full bg-[#4D88E8]/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -start-24 w-72 h-72 rounded-full bg-[#40BDA9]/15 blur-3xl pointer-events-none"></div>
+
+        <div class="relative grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-[#EBF4FF]" data-i18n="heroTitle">
+              لعبة <span class="text-[#FFBC3A]">Linkage!</span> — جسور نبنيها بالتواصل
+            </h1>
+            <p id="opening-story" class="text-sm sm:text-base text-[#EBF4FF]/85 leading-relaxed"></p>
+            <div class="rounded-2xl bg-[#080828]/65 border-s-4 border-[#FFBC3A] px-4 py-3 text-xs sm:text-sm text-[#EBF4FF]/90 leading-relaxed" data-i18n="howItWorks">
+              يلعب الفريق كوحدة واحدة (دون توزيع أدوار)، ويبني رسائله واتفاقه وتسليماته بالسحب أو اللمس — وليس كأسئلة اختيار من متعدد — ثم يشاهد أثر قراره في القصة ويقرأ تعقيبه الخاص.
+            </div>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <a href="#model-answer" class="px-5 py-2.5 rounded-xl bg-[#FFBC3A] text-[#080828] font-extrabold text-sm hover:brightness-110 transition shadow-lg shadow-[#FFBC3A]/20" data-i18n="ctaModelAnswer">الإجابة النموذجية (كيف تحصل على 9/9)</a>
+              <a href="#metrics" class="px-5 py-2.5 rounded-xl bg-[#EBF4FF]/8 border border-[#EBF4FF]/18 text-[#EBF4FF] font-bold text-sm hover:bg-[#EBF4FF]/14 transition" data-i18n="ctaMetrics">كيف تتحرك المؤشرات؟</a>
+              <a href="#flowchart" class="px-5 py-2.5 rounded-xl bg-[#EBF4FF]/8 border border-[#EBF4FF]/18 text-[#EBF4FF] font-bold text-sm hover:bg-[#EBF4FF]/14 transition" data-i18n="ctaExploreTree">شجرة القرارات (27)</a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-2xl font-black text-[#EBF4FF]">30 <span class="text-sm font-bold text-[#4D88E8]" data-i18n="kpiMinUnit">دقيقة</span></div>
+              <div class="text-xs text-[#EBF4FF]/65 mt-0.5" data-i18n="kpiDuration">~27 دقيقة لعب + كشف</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-2xl font-black text-[#EBF4FF]">4 <span class="text-sm font-bold text-[#4D88E8]" data-i18n="kpiTeamsUnit">فرق</span></div>
+              <div class="text-xs text-[#EBF4FF]/65 mt-0.5" data-i18n="kpiTeams">في الجلسة الواحدة</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-2xl font-black text-[#EBF4FF]"><span dir="ltr" class="inline-block">1 → 3 → 9 → 27</span></div>
+              <div class="text-xs text-[#EBF4FF]/65 mt-0.5" data-i18n="kpiPaths">3 مستويات • 27 نهاية</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-2xl font-black text-[#EBF4FF]">3 <span class="text-sm font-bold text-[#FFBC3A]" data-i18n="kpiBridgesUnit">جسور</span></div>
+              <div class="text-xs text-[#EBF4FF]/65 mt-0.5" data-i18n="kpiBridges">الحد الأقصى (من 9 نقاط)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- What Participants Actually Learn -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-xl font-extrabold text-[#EBF4FF]" data-i18n="skillsHeading">ماذا يتعلم المشاركون فعلاً؟ (المهارات الثلاث)</h2>
+          <span class="text-xs text-[#40BDA9] font-bold" data-i18n="skillsSub">كل مستوى يبني على نتيجة المستوى الذي قبله</span>
+        </div>
+        <div id="skills-grid" class="grid md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Three Leaders + Story Constants -->
+      <div class="space-y-3">
+        <h2 class="text-xl font-extrabold text-[#EBF4FF]" data-i18n="charsHeading">الأطراف الثلاثة في القصة</h2>
+        <div id="chars-grid" class="grid md:grid-cols-3 gap-4"></div>
+        <div class="glass-card rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#EBF4FF]/85 flex items-start gap-2.5 border border-[#4D88E8]/25">
+          <span class="text-[#FFBC3A] font-black shrink-0">📌</span>
+          <span data-i18n="storyFacts">ثوابت القصة: 4 محطات جاهزة للعمل، ومحطتان (5 و6) تنتظران معبراً آمناً، وفحص السلامة يحتاج 48 ساعة متصلة لا تُختصر؛ الحل يكون بالتواصل والاتفاق والالتزام لا بتجاوز الأمان.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 (NEW): COMPLETE MODEL ANSWER & INTERACTIVE SANDBOX FOR EVERY LEVEL -->
+    <section id="model-answer" class="space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-[#FFBC3A]/20 text-[#FFBC3A] border border-[#FFBC3A]/40 mb-2" data-i18n="maBadge">مرجع المدرب الكامل — مطابق 100% لكود اللعبة</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#EBF4FF]" data-i18n="maHeading">الإجابة النموذجية التفصيلية لكل مستوى (كيف تحصل على 9 / 9؟)</h2>
+          <p class="text-xs sm:text-sm text-[#EBF4FF]/75 mt-1" data-i18n="maSub">هنا ستجد كل بطاقة وكل مفتاح وكل خطوة داخل اللعبة، وما الاختيار الصحيح تماماً (+3)، وما الذي يعطي (+1) أو (0)، مع محاكي مباشر يحسب الدرجة والمؤشرات فوراً.</p>
+        </div>
+      </div>
+
+      <!-- 9/9 Golden Cheat Sheet Banner -->
+      <div class="glass-card-strong rounded-3xl p-5 border border-[#4D88E8]/35 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm sm:text-base font-black text-[#40BDA9]" data-i18n="goldenSummaryTitle">🏆 وصفة الدرجة الكاملة (9 / 9 ← 3 جسور ← النهاية E27)</div>
+          <div class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#40BDA9]/15 text-[#40BDA9]" data-i18n="goldenBarsSummary">المؤشرات النهائية: الوضوح 100 • الثقة 95 • الجاهزية 100</div>
+        </div>
+        <div id="golden-roadmap-grid" class="grid md:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+
+      <!-- Level Switcher Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-ma-tab="l1" class="ma-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#4D88E8] text-white shadow-lg" data-i18n="maTab1">المستوى 1: البطاقات الـ 6 (A–F)</button>
+        <button type="button" data-ma-tab="l2" class="ma-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#EBF4FF]/10 text-[#EBF4FF]/80 hover:bg-[#EBF4FF]/20" data-i18n="maTab2">المستوى 2: المفاتيح الـ 3 (9 خيارات)</button>
+        <button type="button" data-ma-tab="l3" class="ma-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#EBF4FF]/10 text-[#EBF4FF]/80 hover:bg-[#EBF4FF]/20" data-i18n="maTab3">المستوى 3: الخطوات الـ 5 للتسليم</button>
+      </div>
+
+      <!-- Dynamic Model Answer + Live Simulator Container -->
+      <div id="ma-content" class="space-y-5"></div>
+    </section>
+
+    <!-- SECTION 3 (NEW): CLARITY, TRUST & CROSSING READINESS EXPLAINED -->
+    <section id="metrics" class="space-y-5">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-[#4D88E8]/20 text-[#4D88E8] border border-[#4D88E8]/40 mb-2" data-i18n="metBadge">مؤشرات حالة القصة (Story Condition Bars)</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#EBF4FF]" data-i18n="metHeading">الوضوح (Clarity) • الثقة (Trust) • جاهزية العبور (Readiness)</h2>
+        <p class="text-xs sm:text-sm text-[#EBF4FF]/75 mt-1" data-i18n="metSub">كيف تزيد وكيف تقل بالضبط في كل مستوى ولماذا؟ (معادلات اللعبة الحقيقية خطوة بخطوة)</p>
+      </div>
+
+      <div class="rounded-2xl bg-[#0E1138]/90 border border-[#EBF4FF]/14 border-s-4 border-s-[#4D88E8] px-4 py-3.5 text-xs sm:text-sm text-[#EBF4FF]/95 flex items-start gap-3">
+        <span class="text-lg shrink-0">⚡</span>
+        <div data-i18n="metImportantNote">
+          <strong>معلومة جوهرية من داخل اللعبة:</strong> تبدأ المؤشرات الثلاثة جميعاً عند <strong>50 من 100</strong> (بحد أدنى 0 وأقصى 100). هذه المؤشرات تُظهر <strong>حالة القصة والعلاقات والتشغيل</strong> بعد كل قرار، لكنها <strong>ليست نقاطاً ولا تغيّر عدد الجسور الرسمية</strong> (الجسور تُحسب فقط من مجموع نقاط المستويات الثلاثة من 9).
+        </div>
+      </div>
+
+      <div id="metrics-cards-grid" class="grid lg:grid-cols-3 gap-4"></div>
+
+      <!-- Master Formulas Table Across Levels -->
+      <div class="glass-card-strong rounded-3xl p-5 space-y-3 overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-[#FFBC3A]" data-i18n="metTableTitle">جدول التغيّرات الدقيقة للمؤشرات عبر المستويات الثلاثة</h3>
+          <span class="text-[11px] font-bold text-[#40BDA9]" data-i18n="metTableSub">البداية دائماً: 50 / 50 / 50</span>
+        </div>
+        <div id="metrics-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: INTERACTIVE DECISION TREE (WITH CLEAR SYMBOL LEGEND) -->
+    <section id="flowchart" class="space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#EBF4FF]" data-i18n="treeHeading">شجرة القرارات الكاملة (<span dir="ltr" class="inline-block">1 → 3 → 9 → 27</span>)</h2>
+          <p class="text-xs sm:text-sm text-[#EBF4FF]/70 mt-0.5" data-i18n="treeHint">13 موقفاً و39 نتيجة وتعقيباً و27 نهاية — اضغط على أي بطاقة لترى الاختيارات الفعلية التي توصل إليها وأثرها على القصة والمؤشرات.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-[#EBF4FF]/5 p-1 border border-[#EBF4FF]/15">
+            <button id="mode-tree-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-[#4D88E8] text-white" data-i18n="modeTree">الشجرة الكاملة</button>
+            <button id="mode-path-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-[#EBF4FF]/75 hover:text-white" data-i18n="modePath">مسار مقروء</button>
+            <button id="mode-matrix-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-[#EBF4FF]/75 hover:text-white" data-i18n="modeMatrix">كل النهايات (27)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: CLEAR SYMBOL & CODE LEGEND -->
+      <div id="symbol-legend-box" class="glass-card rounded-2xl p-4 border border-[#EBF4FF]/14 space-y-3"></div>
+
+      <!-- Quick Route Presets -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-bold text-[#EBF4FF]/65" data-i18n="presetLabel">جرّب مساراً جاهزاً:</span>
+        <button id="preset-golden" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold bg-[#EBF4FF]/6 border border-[#EBF4FF]/14 text-[#EBF4FF] hover:border-[#40BDA9] transition"><span class="w-2 h-2 rounded-full bg-[#40BDA9]"></span><span data-i18n="presetGolden">الأقوى E27 (9/9)</span></button>
+        <button id="preset-recovery" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold bg-[#EBF4FF]/6 border border-[#EBF4FF]/14 text-[#EBF4FF] hover:border-[#4D88E8] transition"><span class="w-2 h-2 rounded-full bg-[#4D88E8]"></span><span data-i18n="presetRecovery">تعافٍ بعد تعثر E11 (6/9)</span></button>
+        <button id="preset-finalgap" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold bg-[#EBF4FF]/6 border border-[#EBF4FF]/14 text-[#EBF4FF] hover:border-[#FFBC3A] transition"><span class="w-2 h-2 rounded-full bg-[#FFBC3A]"></span><span data-i18n="presetFinalGap">فجوة آخر خطوة E25 (6/9)</span></button>
+        <button id="preset-zero" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold bg-[#EBF4FF]/6 border border-[#EBF4FF]/14 text-[#EBF4FF] hover:border-[#F26A44] transition"><span class="w-2 h-2 rounded-full bg-[#F26A44]"></span><span data-i18n="presetZero">توقف كامل E18 (0/9)</span></button>
+      </div>
+
+      <!-- Path Telemetry & Zoom Controls -->
+      <div id="path-summary-bar" class="glass-card-strong rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-[#40BDA9]">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold" id="path-breadcrumbs"></div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 bg-[#080828]/80 px-3 py-1 rounded-xl border border-[#EBF4FF]/10 text-xs font-black">
+            <span id="path-total-pts" class="text-[#FFBC3A]">9 / 9</span>
+            <span class="text-[#EBF4FF]/30">|</span>
+            <span id="path-bridges-badge" class="text-[#40BDA9]">3 / 3 🌉</span>
+          </div>
+          <div id="zoom-controls" class="inline-flex items-center gap-1 bg-[#EBF4FF]/5 p-1 rounded-xl border border-[#EBF4FF]/15 text-xs font-extrabold">
+            <button id="zoom-fit" type="button" class="px-2.5 py-1 rounded-lg bg-[#4D88E8]/25 text-[#EBF4FF] hover:bg-[#4D88E8]/45 transition" data-i18n="zoomFit">عرض الكل</button>
+            <button id="zoom-out" type="button" class="w-7 h-7 rounded-lg hover:bg-[#EBF4FF]/15 text-[#EBF4FF] transition">−</button>
+            <span id="zoom-pct" class="px-1.5 text-[11px] text-[#EBF4FF]/80 min-w-[40px] text-center">42%</span>
+            <button id="zoom-in" type="button" class="w-7 h-7 rounded-lg hover:bg-[#EBF4FF]/15 text-[#EBF4FF] transition">+</button>
+            <button id="zoom-100" type="button" class="px-2 py-1 rounded-lg hover:bg-[#EBF4FF]/15 text-[#EBF4FF]/85 transition">100%</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW A: TRUE FULL 1 -> 3 -> 9 -> 27 TREE -->
+      <div id="tree-view-container" class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold px-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#40BDA9]"></span><span data-i18n="leg3">+3 نقاط / 3 جسور</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#4D88E8]"></span><span data-i18n="leg2">جسران</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#FFBC3A]"></span><span data-i18n="leg1">+1 نقطة / جسر</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F26A44]"></span><span data-i18n="leg0">0 نقاط / 0 جسور</span></span>
+          </div>
+          <span class="text-[#EBF4FF]/70" data-i18n="treeDragTip">اسحب لتحريك الشجرة • مرّر المؤشر على أي بطاقة لتكبيرها، واضغط عليها لعرض تفاصيلها أسفلها</span>
+        </div>
+
+        <div id="tree-viewport">
+          <div id="tree-scale-wrapper">
+            <div id="tree-stage">
+              <svg id="tree-svg" viewBox="0 0 2970 820"></svg>
+              <div id="tree-nodes-layer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW B: STEP-BY-STEP READABLE PATH -->
+      <div id="path-view-container" class="hidden space-y-4">
+        <div id="readable-path-grid" class="grid lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- VIEW C: ALL 27 ENDINGS FILTERABLE + SEARCHABLE GRID -->
+      <div id="matrix-view-container" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2" id="matrix-filters">
+            <button type="button" data-filter="all" class="matrix-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#4D88E8] text-white" data-i18n="filterAll">الكل (27)</button>
+            <button type="button" data-filter="3" class="matrix-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#EBF4FF]/10 text-[#40BDA9]" data-i18n="filter3">3 جسور (1)</button>
+            <button type="button" data-filter="2" class="matrix-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#EBF4FF]/10 text-[#4D88E8]" data-i18n="filter2">جسران (8)</button>
+            <button type="button" data-filter="1" class="matrix-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#EBF4FF]/10 text-[#FFBC3A]" data-i18n="filter1">جسر واحد (14)</button>
+            <button type="button" data-filter="0" class="matrix-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#EBF4FF]/10 text-[#F26A44]" data-i18n="filter0">0 جسور (4)</button>
+          </div>
+          <input id="matrix-search" type="search" placeholder="ابحث: E27 أو اسم النهاية..." class="px-3.5 py-2 rounded-xl bg-[#080828]/80 border border-[#EBF4FF]/20 text-xs text-[#EBF4FF] placeholder-[#EBF4FF]/45 w-full sm:w-64 focus:outline-none focus:border-[#FFBC3A]" />
+        </div>
+        <div id="matrix-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- LIVE INSPECTOR PANEL (Now includes Exact Choices & Metrics Impact!) -->
+      <div id="inspector-panel" class="glass-card-strong rounded-3xl p-5 space-y-4 border-2 border-[#40BDA9]/40"></div>
+    </section>
+
+    <!-- SECTION 5: SCORING & 3-BRIDGE ROUTE CALCULATOR -->
+    <section id="scoring" class="space-y-4">
+      <h2 class="text-2xl font-black text-[#EBF4FF]" data-i18n="scoringHeading">النقاط والجسور الرسمية (3 جسور فقط)</h2>
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 glass-card rounded-3xl p-5 space-y-4">
+          <h3 class="text-base font-extrabold text-[#40BDA9]" data-i18n="convTableTitle">تحويل مجموع النقاط (من 9) إلى جسور (من 3)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="rounded-2xl p-3 bg-[#F26A44]/15 border border-[#F26A44]/40">
+              <div class="text-xs text-[#EBF4FF]/80">0 – 1</div>
+              <div class="text-2xl font-black text-[#F26A44]">0</div>
+              <div class="text-[11px] font-bold text-[#F26A44]" data-i18n="brZero">جسور (4 نهايات)</div>
+            </div>
+            <div class="rounded-2xl p-3 bg-[#FFBC3A]/15 border border-[#FFBC3A]/40">
+              <div class="text-xs text-[#EBF4FF]/80">2 – 4</div>
+              <div class="text-2xl font-black text-[#FFBC3A]">1</div>
+              <div class="text-[11px] font-bold text-[#FFBC3A]" data-i18n="brOne">جسر (14 نهاية)</div>
+            </div>
+            <div class="rounded-2xl p-3 bg-[#4D88E8]/15 border border-[#4D88E8]/40">
+              <div class="text-xs text-[#EBF4FF]/80">5 – 7</div>
+              <div class="text-2xl font-black text-[#4D88E8]">2</div>
+              <div class="text-[11px] font-bold text-[#4D88E8]" data-i18n="brTwo">جسران (8 نهايات)</div>
+            </div>
+            <div class="rounded-2xl p-3 bg-[#40BDA9]/15 border border-[#40BDA9]/40">
+              <div class="text-xs text-[#EBF4FF]/80">9</div>
+              <div class="text-2xl font-black text-[#40BDA9]">3</div>
+              <div class="text-[11px] font-bold text-[#40BDA9]" data-i18n="brThree">جسور (E27 فقط)</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#EBF4FF]/65" data-i18n="noEightNote">ملاحظة: المجموع 8 غير ممكن رياضياً مع درجات (0 / 1 / 3).</p>
+
+          <div class="rounded-2xl bg-[#EBF4FF]/5 border border-[#EBF4FF]/10 p-3.5 space-y-1.5 text-xs sm:text-sm">
+            <div class="font-extrabold text-[#FFBC3A]" data-i18n="tieTitle">الترتيب والمنافسة العادلة:</div>
+            <ol class="list-decimal list-inside space-y-1 text-[#EBF4FF]/85">
+              <li data-i18n="tie1">عدد الجسور الرسمية (0 إلى 3) ← ثم مجموع النقاط (0 إلى 9).</li>
+              <li data-i18n="tie2">درجة المستوى الثالث (L3)، وإذا استمر التساوي يتشارك الفريقان المركز.</li>
+              <li data-i18n="tie3">السرعة لا تحسم التعادل أبداً، والفريق غير المكتمل (Pending) دون ترتيب.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass-card-strong rounded-3xl p-5 space-y-4">
+          <h3 class="text-base font-extrabold text-[#FFBC3A]" data-i18n="simTitle">جرّب حساب أي مسار (L1 + L2 + L3)</h3>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-[#080828]/75 border border-[#EBF4FF]/15 p-3 space-y-1.5">
+              <label for="calc-l1" class="block text-xs font-extrabold text-[#40BDA9]" data-i18n="calcL1">المستوى 1</label>
+              <select id="calc-l1" class="w-full rounded-lg bg-[#131545] border border-[#EBF4FF]/20 px-2.5 py-2 text-sm font-black text-[#EBF4FF] focus:outline-none focus:border-[#FFBC3A]">
+                <option value="3">+3</option>
+                <option value="1">+1</option>
+                <option value="0">0</option>
+              </select>
+            </div>
+            <div class="rounded-2xl bg-[#080828]/75 border border-[#EBF4FF]/15 p-3 space-y-1.5">
+              <label for="calc-l2" class="block text-xs font-extrabold text-[#4D88E8]" data-i18n="calcL2">المستوى 2</label>
+              <select id="calc-l2" class="w-full rounded-lg bg-[#131545] border border-[#EBF4FF]/20 px-2.5 py-2 text-sm font-black text-[#EBF4FF] focus:outline-none focus:border-[#FFBC3A]">
+                <option value="3">+3</option>
+                <option value="1">+1</option>
+                <option value="0">0</option>
+              </select>
+            </div>
+            <div class="rounded-2xl bg-[#080828]/75 border border-[#EBF4FF]/15 p-3 space-y-1.5">
+              <label for="calc-l3" class="block text-xs font-extrabold text-[#FFBC3A]" data-i18n="calcL3">المستوى 3</label>
+              <select id="calc-l3" class="w-full rounded-lg bg-[#131545] border border-[#EBF4FF]/20 px-2.5 py-2 text-sm font-black text-[#EBF4FF] focus:outline-none focus:border-[#FFBC3A]">
+                <option value="3">+3</option>
+                <option value="1">+1</option>
+                <option value="0">0</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-[#080828]/80 border border-[#FFBC3A]/40 p-3 text-center">
+              <div class="text-[11px] text-[#EBF4FF]/70" data-i18n="simTotalBrLabel">الجسور</div>
+              <div id="sim-total-br" class="text-2xl font-black text-[#FFBC3A] mt-0.5">3 / 3</div>
+              <div id="sim-bridge-dots" class="flex justify-center gap-1.5 mt-1.5"></div>
+            </div>
+            <div class="rounded-2xl bg-[#080828]/80 border border-[#4D88E8]/40 p-3 text-center">
+              <div class="text-[11px] text-[#EBF4FF]/70" data-i18n="simPtsLabel">المجموع</div>
+              <div id="sim-total-pts" class="text-2xl font-black text-[#4D88E8] mt-0.5">9 / 9</div>
+              <div id="sim-pct" class="text-[11px] font-bold text-[#EBF4FF]/70 mt-1">100.0%</div>
+            </div>
+            <div class="rounded-2xl bg-[#080828]/80 border border-[#40BDA9]/40 p-3 text-center flex flex-col justify-center">
+              <div class="text-[11px] text-[#EBF4FF]/70" data-i18n="simEndLabel">النهاية</div>
+              <div id="sim-end-id" class="text-xl font-black text-[#40BDA9] mt-0.5">E27</div>
+              <div id="sim-end-title" class="text-[11px] font-bold text-[#EBF4FF]/85 truncate mt-0.5"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#FFBC3A]/10 border border-[#FFBC3A]/35 p-3 text-xs text-[#EBF4FF]/90 leading-relaxed" data-i18n="bridgeDistinction">
+            💡 فرق مهم: جسور الجائزة (0–3) تُحسب من النقاط، أما فتح الجسر في القصة فيعتمد على استيفاء شروط المستوى الثالث — فقد يكسب فريق جسرين من نقاطه المبكرة بينما يظل الإطلاق النهائي معلّقاً بسبب تسليم ناقص في L3.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: FACILITATOR QUICK GUIDE -->
+    <section id="runbook" class="space-y-4 pb-10">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-[#EBF4FF]" data-i18n="runbookHeading">دليل المدرب السريع (30 دقيقة)</h2>
+          <p class="text-xs sm:text-sm text-[#EBF4FF]/70 mt-0.5" data-i18n="runbookSub">النقاط تُحسب تلقائياً، ولوحة المدرب خاصة، بينما شاشة القاعة تعرض التقدم والمنافسة دون كشف الإجابات.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-extrabold text-[#40BDA9]" id="runbook-progress-text">0 / 8</span>
+          <button id="reset-runbook-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#EBF4FF]/10 hover:bg-[#EBF4FF]/20 text-[#EBF4FF] transition" data-i18n="resetChecks">إعادة ضبط</button>
+        </div>
+      </div>
+      <div id="runbook-list" class="grid md:grid-cols-2 gap-3.5"></div>
+    </section>
+  </main>
+
+  <script>
+    const clamp = (v) => Math.max(0, Math.min(100, v));
+
+    // =========================================================================
+    // EXACT ENGINE DATA FROM index.html (V3.13)
+    // =========================================================================
+    const L1_FACTS = [
+      {
+        id: "A",
+        type: { ar: "حقيقة أساسية (مشتركة للكل)", en: "Core Fact (Shared by All 3)" },
+        enText: "Stations 1-4 can continue within their cleared areas. Access to stations 5-6 stays closed until the structural check is complete.",
+        arText: "المحطات 1–4 تستمر في العمل داخل مناطقها الآمنة، بينما يظل الدخول للمحطتين 5–6 مغلقاً حتى يكتمل فحص السلامة.",
+        who: { ar: "طارق + نادية + فيصل (إلزامي للثلاثة!)", en: "Tariq + Nadia + Faisal (Required for all 3!)" },
+        whoColor: "#40BDA9"
+      },
+      {
+        id: "B",
+        type: { ar: "ماذا يعني ذلك للموعد؟", en: "What it means" },
+        enText: "Original opening: Day 4, 17:00. If the check starts tonight as planned, the earliest full opening is Day 4, 19:00.",
+        arText: "الافتتاح الأصلي: اليوم 4 الساعة 17:00. إذا بدأ الفحص الليلة كما هو مخطط، فإن أقرب افتتاح كامل هو اليوم 4 الساعة 19:00.",
+        who: { ar: "طارق فقط (إلزامي) • ضوضاء عند نادية وفيصل", en: "Tariq only (Required) • Noise for Nadia & Faisal" },
+        whoColor: "#FFBC3A"
+      },
+      {
+        id: "C",
+        type: { ar: "حقيقة هندسية", en: "Fact" },
+        enText: "The fault at the Fourth Crossing needs a structural check lasting 48 uninterrupted hours.",
+        arText: "العطل في المعبر الرابع يحتاج فحصاً إنشائياً مدته 48 ساعة متصلة بدون انقطاع.",
+        who: { ar: "نادية فقط (إلزامي) • ضوضاء عند طارق وفيصل", en: "Nadia only (Required) • Noise for Tariq & Faisal" },
+        whoColor: "#40BDA9"
+      },
+      {
+        id: "D",
+        type: { ar: "الإجراء المطلوب (البناء)", en: "What to do" },
+        enText: "Keep access to stations 5-6 closed. Confirm the work area and give the builders permission to begin.",
+        arText: "أبقِ الدخول للمحطتين 5–6 مغلقاً، وأكّد نطاق العمل، وامنح البنائين تصريح البدء.",
+        who: { ar: "نادية فقط (إلزامي) • ضوضاء عند طارق وفيصل", en: "Nadia only (Required) • Noise for Tariq & Faisal" },
+        whoColor: "#40BDA9"
+      },
+      {
+        id: "E",
+        type: { ar: "حقيقة ميدانية", en: "Fact" },
+        enText: "The receiving areas at stations 1-4 open Day 2, 06:00.",
+        arText: "مناطق الاستقبال في المحطات 1–4 تفتح اليوم 2 الساعة 06:00 صباحاً.",
+        who: { ar: "فيصل (إلزامي) • مسموح لطارق اختيارياً • ضوضاء لنادية", en: "Faisal (Required) • Optional for Tariq • Noise for Nadia" },
+        whoColor: "#4D88E8"
+      },
+      {
+        id: "F",
+        type: { ar: "الإجراء المطلوب (النقل)", en: "What to do" },
+        enText: "Do not send crews into stations 5-6 before clearance. Confirm the new handover after the crossing is cleared.",
+        arText: "لا تُرسل الفرق إلى المحطتين 5–6 قبل التصريح، وأكّد التسليم الجديد بعد فتح المعبر.",
+        who: { ar: "فيصل (إلزامي) • مسموح لطارق اختيارياً • ضوضاء لنادية", en: "Faisal (Required) • Optional for Tariq • Noise for Nadia" },
+        whoColor: "#4D88E8"
+      }
+    ];
+
+    const L1_REQ = { tariq: ["A", "B"], nadia: ["A", "C", "D"], faisal: ["A", "E", "F"] };
+    const L1_OPT = { tariq: ["E", "F"], nadia: [], faisal: [] };
+
+    const L2_SWITCHES = [
+      {
+        id: "scope",
+        title: { ar: "1. مفتاح نطاق العمل (Work scope switch)", en: "1. Work scope switch" },
+        options: [
+          { key: "PHASED", status: "good", label: { ar: "التشغيل المرحلي (PHASED)", en: "PHASED — Phased rollout" }, enExact: "Keep Gates 1-4 active; hold Gates 5-6 until clearance.", desc: { ar: "إبقاء المحطات 1–4 تعمل وتعليق 5–6 حتى التصريح.", en: "Best choice (+3): protects ready stations while respecting safety." } },
+          { key: "FREEZE", status: "bad", label: { ar: "تجميد شامل (FREEZE)", en: "FREEZE — Hold all six" }, enExact: "Hold all six crossings together so every station opens under one unified date.", desc: { ar: "تجميد المحطات الست معاً يُعطّل 4 محطات جاهزة للعمل (يعطي 0 نقاط دائماً).", en: "Blocks 4 ready stations! (Always scores 0)" } },
+          { key: "FORCE", status: "bad", label: { ar: "فرض الموعد القديم (FORCE)", en: "FORCE — Original target" }, enExact: "Maintain the original Day 4 17:00 convergence target across all six gates.", desc: { ar: "الإصرار على موعد اليوم 4 الساعة 17:00 يتعارض مع قفل الأمان (يعطي 0 نقاط دائماً).", en: "Blocked by safety interlock! (Always scores 0)" } }
+        ]
+      },
+      {
+        id: "crew",
+        title: { ar: "2. مفتاح توجيه الفرق (Crew route switch)", en: "2. Crew route switch" },
+        options: [
+          { key: "REDIRECT", status: "good", label: { ar: "التوجيه للمحطات الجاهزة (REDIRECT)", en: "REDIRECT — Assign/reroute to Gates 1-4" }, enExact: "Confirm active pre-check assignments at Gates 1-4 / Deploy waiting crews to ready Gates 1-4 / Reroute both utility transports at the Gate 3 fork.", desc: { ar: "تأكيد أو إعادة توجيه الفرق للعمل المفيد في المحطات 1–4 (نص الخيار يتغير حسب حالة الفرق من L1).", en: "Best choice (+3): wording adapts to L1 crew status (HUBS14 / DEPOT / MOVING)." } },
+          { key: "WAIT", status: "warn", label: { ar: "الانتظار قرب 5–6 (WAIT)", en: "WAIT — Stage near Gates 5-6" }, enExact: "Keep crews staged near Gates 5-6 for immediate entry once cleared.", desc: { ar: "إبقاء الفرق في وضع الانتظار دون عمل منتج (يُقيّد الدرجة عند +1 ويخصم −4 ثقة و−4 جاهزية).", en: "Leaves crews idle (caps score at +1, −4 Trust, −4 Readiness)." } },
+          { key: "CANCEL", status: "bad", label: { ar: "إلغاء التسليمات (CANCEL)", en: "CANCEL — Stand down deliveries" }, enExact: "Stand down scheduled gate deliveries until the full crossing reopens.", desc: { ar: "إلغاء التسليمات تماماً بدلاً من استثمار المحطات الجاهزة (يعطي 0 نقاط دائماً).", en: "Cancels deliveries instead of using ready sites (Always scores 0)." } }
+        ]
+      },
+      {
+        id: "shift",
+        title: { ar: "3. منظم الورديات والضمانات (Shift regulator)", en: "3. Shift regulator" },
+        options: [
+          { key: "ROTATE", status: "good", label: { ar: "ورديات متبادلة مستدامة (ROTATE)", en: "ROTATE — Rotating builder shifts" }, enExact: "Keep the 48-hour foundation proof on rotating builder shifts. / Authorize the 48-hour foundation proof with rotating builder shifts", desc: { ar: "اعتماد أو استمرار فحص الـ 48 ساعة بورديات متناوبة تحمي الجودة.", en: "Best choice (+3): protects the full 48h check with sustainable shifts." } },
+          { key: "OVERTIME", status: "warn", label: { ar: "ورديات مزدوجة/إضافية (OVERTIME)", en: "OVERTIME — Double-shift builders" }, enExact: "Double-shift the builders to guard against any slippage on the 48-hour proof.", desc: { ar: "لا يختصر مدة الفحص الإلزامية (48 ساعة) ويُسبب إرهاقاً للفرق (يُقيّد الدرجة عند +1 ويخصم −5 جاهزية).", en: "Cannot shorten the 48h test & causes strain (caps at +1, −5 Readiness)." } },
+          { key: "WAIVER", status: "warn", label: { ar: "طلب استثناء من المجلس (WAIVER)", en: "WAIVER — Council schedule waiver" }, enExact: "Request a Council schedule waiver to protect the regional agreement from late penalties.", desc: { ar: "يضيف تأخيراً إدارياً ولا يبدأ الفحص إن كان متوقفاً (يخصم −4 ثقة).", en: "Adds approval delay & doesn't start paused proof (−4 Trust)." } }
+        ]
+      }
+    ];
+
+    const GAME_DATA = {
+      opening: {
+        ar: "أدى خلل في المعبر الرابع إلى عزل المحطتين الخامسة والسادسة، بينما تواصل المحطات الأربع الجاهزة عملها. لم يعد الموعد الأصلي للافتتاح الكامل ممكناً؛ ومهمة الفريق توحيد فهم القادة الثلاثة، وبناء اتفاق واقعي، ثم تحويله إلى التزامات وتسليمات واضحة.",
+        en: "A fault at the Fourth Crossing cut off stations five and six, while four stations can still work. The original full opening is no longer possible. Your team must align three leaders, build a workable agreement, and turn it into clear commitments."
+      },
+      characters: [
+        {
+          id: "tariq", color: "#FFBC3A", icon: "🏛️",
+          name: { ar: "طارق", en: "Tariq" },
+          role: { ar: "حارس المجلس (Council Keeper)", en: "Council Keeper" },
+          need: { ar: "يحتاج وعداً واضحاً وواقعياً يقدمه للمجلس (بطاقات A + B في L1) — والتفاصيل الهندسية الزائدة (C, D) تربك المجلس.", en: "Needs a clear, realistic promise for the Council (Facts A + B in L1) — technical details (C, D) overload the Council." }
+        },
+        {
+          id: "nadia", color: "#40BDA9", icon: "🛡️",
+          name: { ar: "نادية", en: "Nadia" },
+          role: { ar: "كبيرة المعماريين (Master Architect)", en: "Master Architect" },
+          need: { ar: "تحتاج نطاقاً وتصريحاً واضحين لبدء فحص الـ 48 ساعة المتصلة (بطاقات A + C + D في L1) بورديات متبادلة.", en: "Needs clear scope & permission to start the 48h safety check (Facts A + C + D in L1) with rotating shifts." }
+        },
+        {
+          id: "faisal", color: "#4D88E8", icon: "🚚",
+          name: { ar: "فيصل", en: "Faisal" },
+          role: { ar: "قائد العبور والنقل (Crossing Master)", en: "Crossing Master" },
+          need: { ar: "يحتاج وجهات الاستقبال الآمنة وحظراً صريحاً لدخول 5–6 (بطاقات A + E + F في L1) وتسليمات مؤكدة.", en: "Needs safe unloading sites & explicit hold on 5–6 (Facts A + E + F in L1) and confirmed handovers." }
+        }
+      ],
+      skills: [
+        {
+          level: 1, color: "#40BDA9",
+          title: { ar: "تحدث بلغتهم", en: "Speak Their Language" },
+          desc: { ar: "نقل نفس الحقيقة الأساسية (A) للجميع، مع تخصيص البطاقات التي يحتاجها كل قائد ليتخذ قراره بدون ضوضاء زائدة.", en: "Share core fact (A) with everyone while tailoring each leader's required cards without irrelevant noise." },
+          mechanic: { ar: "فحص احتياج القادة ← توزيع البطاقات (A–F) ← إرسال", en: "Inspect needs → Assign facts (A–F) → Transmit" }
+        },
+        {
+          level: 2, color: "#4D88E8",
+          title: { ar: "ابحث عن أرضية مشتركة", en: "Find Common Ground" },
+          desc: { ar: "موازنة 3 مفاتيح (النطاق + الفرق + الورديات) لحماية المحطات الجاهزة وفحص الـ 48 ساعة والوعد معاً.", en: "Balance 3 switches (Scope + Crews + Shifts) to protect ready stations, 48h proof, and a credible promise." },
+          mechanic: { ar: "فحص الموقف ← ضبط المفاتيح الـ 3 ← تثبيت الاتفاق", en: "Review feeds → Set 3 switches → Lock plan" }
+        },
+        {
+          level: 3, color: "#FFBC3A",
+          title: { ar: "من الاتفاق إلى التنفيذ", en: "From Agreement to Action" },
+          desc: { ar: "إتمام 5 خطوات دقيقة: مالك واحد لكل مخرج، مستلم محدد، ترتيب الشروط، أول موعد مؤهل، وتأكيد الاستلام.", en: "Complete 5 steps: single owners, exact receivers, valid gate order, earliest eligible start, and confirmed handover." },
+          mechanic: { ar: "المُلّاك ← المستلمون ← الشروط ← الموعد ← التأكيد", en: "Owners → Receivers → Conditions → Start → Handover" }
+        }
+      ],
+      nodes: {
+        L1: {
+          id: "L1", level: 1,
+          title: { ar: "مرصد الإشارات", en: "Signal Observatory" },
+          subtitle: { ar: "تحدث بلغتهم", en: "Speak Their Language" },
+          context: { ar: "لكل قائد سؤال مختلف حول نفس الأزمة. كوّن ثلاث رسائل تحفظ الحقائق وتوضح لكل طرف ما يحتاج فعله.", en: "Each leader has a different question about the same crisis. Keep facts consistent and clarify each person's next step." },
+          choices: [
+            {
+              outcomeId: "L1-C", score: 3, nextNode: "L2-3",
+              shortLabel: { ar: "رسائل مخصصة لكل قائد", en: "Tailored messages" },
+              howToGet: { ar: "طارق: (A, B) • نادية: (A, C, D) • فيصل: (A, E, F) — بدون بث عام وبدون تعليق.", en: "Tariq: (A, B) • Nadia: (A, C, D) • Faisal: (A, E, F) — Broadcast OFF, Hold OFF." },
+              barImpact: { c: 74, t: 65, r: 70, note: { ar: "الوضوح +24 • الثقة +15 • الجاهزية +20", en: "Clarity +24 • Trust +15 • Readiness +20" } },
+              visual: { ar: "يؤكد كل قائد فهمه ويتحرك وفق خطته؛ وتبقى أولوياتهم مختلفة للمستوى التالي.", en: "Each leader confirms understanding and acts consistently; their priorities still differ." },
+              debrief: { ar: "كيّفت تركيز الرسالة لاحتياج كل طرف دون تغيير الحقيقة الأساسية.", en: "You adapted the focus for each person without changing the facts." }
+            },
+            {
+              outcomeId: "L1-A", score: 1, nextNode: "L2-1",
+              shortLabel: { ar: "رسالة عامة أو تخصيص ناقص", en: "Shared broadcast or partial" },
+              howToGet: { ar: "إما تفعيل البث العام (الـ 6 بطاقات للكل)، أو إرسال بطاقات للثلاثة مع وجود نقص أو بطاقة زائدة (ضوضاء).", en: "Either Broadcast ON (all 6 facts to everyone), or all 3 got ≥1 card with a missing fact or noise." },
+              barImpact: { c: 65, t: 56, r: 66, note: { ar: "في البث العام: الوضوح +15 • الثقة +6 • الجاهزية +16 (تختلف إذا كان هناك نقص)", en: "Broadcast: Clarity +15 • Trust +6 • Readiness +16 (lower if facts missing)" } },
+              visual: { ar: "تصل الحقائق للجميع، لكن بعض القادة يظل بحاجة إلى توضيح أو يغرق في تفاصيل زائدة.", en: "Everyone gets the facts, but some leaders face overload or still need a clearer next action." },
+              debrief: { ar: "إرسال نفس المعلومات للجميع لا يضمن نفس وضوح الفهم أو جاهزية القرار.", en: "Sending identical information does not create equally clear action." }
+            },
+            {
+              outcomeId: "L1-B", score: 0, nextNode: "L2-2",
+              shortLabel: { ar: "نقص تحديث أساسي لطرف", en: "Missing essential update" },
+              howToGet: { ar: "ترك قائد واحد على الأقل بدون أي بطاقة (فارغ) أو الضغط على Hold (تعليق) لأي قائد.", en: "Leaving at least 1 leader with 0 cards (empty) or putting any leader on Hold." },
+              barImpact: { c: 54, t: 52, r: 54, note: { ar: "مثال (إغفال قائد واحد): الوضوح +4 • الثقة +2 • الجاهزية +4 (وتنخفض أكثر عند إغفال قائدين أو ثلاثة)", en: "Example (1 leader omitted): Clarity +4 • Trust +2 • Readiness +4 (drops sharply if 2–3 omitted)" } },
+              visual: { ar: "يتوقف الطرف المتأثر بانتظار تصريح أو يتحرك وفق آخر تعليمات قديمة.", en: "An affected leader pauses for clearance or follows outdated orders." },
+              debrief: { ar: "التواصل الفعّال يجب أن يصل لكل من يحتاج للتصرف في الوقت المناسب.", en: "Timely communication must reach everyone who needs to act." }
+            }
+          ]
+        },
+        "L2-3": {
+          id: "L2-3", level: 2, parentOutcome: "L1-C", l1Score: 3,
+          title: { ar: "فهم مشترك وأولويات مختلفة", en: "Clear facts, different priorities" },
+          subtitle: { ar: "+3 من L1", en: "+3 from L1" },
+          context: { ar: "الجميع يفهم الموقف بوضوح؛ المطلوب الآن خطة تحمي الوعد وفحص السلامة والموارد معاً.", en: "Everyone understands the crisis. Now build a plan protecting the promise, safety check, and crews." },
+          choices: [
+            {
+              outcomeId: "L2-3C", score: 3, nextNode: "L3-9",
+              shortLabel: { ar: "اتفاق يحمي جميع المصالح", en: "Balanced shared plan" },
+              howToGet: { ar: "النطاق: PHASED + الفرق: REDIRECT + الورديات: ROTATE.", en: "Scope: PHASED + Crews: REDIRECT + Shifts: ROTATE." },
+              barDelta: { dc: 15, dt: 15, dr: 15 },
+              visual: { ar: "تستقر الآليات ويدخل المعبر مرحلة التجهيز؛ ويبقى التشغيل النهائي بانتظار شروطه.", en: "Operations stabilize and the crossing enters preparation; final release awaits its conditions." },
+              debrief: { ar: "أصبح الوعد والسلامة والموارد يخدمون جميعاً نفس النتيجة المشتركة.", en: "The promise, safety check, and crews all support one shared result." }
+            },
+            {
+              outcomeId: "L2-3A", score: 1, nextNode: "L3-7",
+              shortLabel: { ar: "تسوية تضغط على طرف واحد", en: "Uneven compromise" },
+              howToGet: { ar: "PHASED + (REDIRECT أو WAIT) مع اختيار OVERTIME أو WAIVER أو WAIT.", en: "PHASED + (REDIRECT or WAIT) combined with OVERTIME, WAIVER, or WAIT." },
+              barDelta: { dc: 5, dt: -4, dr: -2 },
+              visual: { ar: "يستمر التقدم لكن مع إرهاق ورديات أو انتظار موارد بحسب التركيبة المختارة.", en: "Progress continues, but creates shift fatigue or crew waiting." },
+              debrief: { ar: "التسوية تضعف عندما يتحمل طرف واحد تكلفتها غير المحلولة.", en: "A compromise weakens when one party carries the unresolved cost." }
+            },
+            {
+              outcomeId: "L2-3B", score: 0, nextNode: "L3-8",
+              shortLabel: { ar: "أولوية واحدة تطغى على البقية", en: "One priority takes over" },
+              howToGet: { ar: "اختيار FREEZE (تجميد الكل) أو FORCE (فرض الموعد القديم) أو CANCEL (إلغاء الفرق).", en: "Choosing FREEZE, FORCE, or CANCEL in any combination." },
+              barDelta: { dc: -8, dt: -10, dr: -10 },
+              visual: { ar: "تصطدم الخطة بقيد السلامة أو تترك احتياجاً أساسياً بلا معالجة.", en: "The plan hits a safety block or leaves an essential need unprotected." },
+              debrief: { ar: "فهم المصالح لا يكفي وحده ما لم يظهر فعلياً في القرار.", en: "Understanding interests only counts when it shapes the decision." }
+            }
+          ]
+        },
+        "L2-1": {
+          id: "L2-1", level: 2, parentOutcome: "L1-A", l1Score: 1,
+          title: { ar: "ثلاث قراءات لنفس الرسالة", en: "Different readings" },
+          subtitle: { ar: "+1 من L1", en: "+1 from L1" },
+          context: { ar: "وصلت المعلومات للجميع، لكن كل طرف قرأها بطريقته؛ المطلوب مواءمة خطة عمل موحدة.", en: "The facts arrived, but each leader read them differently; align one workable plan." },
+          choices: [
+            {
+              outcomeId: "L2-1B", score: 3, nextNode: "L3-2",
+              shortLabel: { ar: "خطة مشتركة تحمي الجاهز", en: "Shared way forward" },
+              howToGet: { ar: "النطاق: PHASED + الفرق: REDIRECT + الورديات: ROTATE.", en: "Scope: PHASED + Crews: REDIRECT + Shifts: ROTATE." },
+              barDelta: { dc: 15, dt: 15, dr: 15 },
+              visual: { ar: "تُوجّه الموارد للمحطات الجاهزة، ويُحمى فحص السلامة، ويتضح الوعد.", en: "Crews serve ready stations, the check is protected, and the promise is clear." },
+              debrief: { ar: "تحوّلت المصالح المختلفة إلى مساهمات متكاملة في نتيجة واحدة.", en: "Different needs became complementary contributions to one result." }
+            },
+            {
+              outcomeId: "L2-1C", score: 1, nextNode: "L3-3",
+              shortLabel: { ar: "تقدم جزئي مع فجوة باقية", en: "Progress with a gap" },
+              howToGet: { ar: "PHASED + (REDIRECT أو WAIT) مع OVERTIME أو WAIVER أو WAIT.", en: "PHASED + (REDIRECT or WAIT) with OVERTIME, WAIVER, or WAIT." },
+              barDelta: { dc: 5, dt: -4, dr: -2 },
+              visual: { ar: "يتحرك جزء من العمل بينما يبقى انتظار أو ضغط واضح على أحد الأطراف.", en: "Part of the work moves while a real wait or strain remains." },
+              debrief: { ar: "نجحت في إيجاد مساحة مشتركة، لكن تبقى تكلفة مهمة بحاجة لمعالجة.", en: "You found partial alignment, but left an important cost unresolved." }
+            },
+            {
+              outcomeId: "L2-1A", score: 0, nextNode: "L3-1",
+              shortLabel: { ar: "أمر موحد دون حماية المصالح", en: "One position, unresolved needs" },
+              howToGet: { ar: "اختيار FREEZE أو FORCE أو CANCEL.", en: "Choosing FREEZE, FORCE, or CANCEL." },
+              barDelta: { dc: -8, dt: -10, dr: -10 },
+              visual: { ar: "يتوقف العمل الجاهز أو يُمنع تنفيذ متعارض مع شروط الأمان.", en: "Ready work halts, or an unsafe release is blocked." },
+              debrief: { ar: "توحيد التعليمات شكلياً لا يكفي؛ الاتفاق يحتاج حماية حقيقية للاحتياجات.", en: "One uniform instruction is not enough without protecting shared needs." }
+            }
+          ]
+        },
+        "L2-2": {
+          id: "L2-2", level: 2, parentOutcome: "L1-B", l1Score: 0,
+          title: { ar: "تحركات بلا صورة مشتركة", en: "Gap in the shared picture" },
+          subtitle: { ar: "0 من L1", en: "0 from L1" },
+          context: { ar: "تأثر التنسيق بسبب فجوة المستوى الأول؛ ابدأ من الواقع الحالي لاحتواء الأثر وبناء تعافٍ مشترك.", en: "Start from actual crew and check status. Contain the gap and build a shared recovery." },
+          choices: [
+            {
+              outcomeId: "L2-2A", score: 3, nextNode: "L3-4",
+              shortLabel: { ar: "تعافٍ منسق معاً", en: "Coordinated recovery" },
+              howToGet: { ar: "النطاق: PHASED + الفرق: REDIRECT + الورديات: ROTATE.", en: "Scope: PHASED + Crews: REDIRECT + Shifts: ROTATE." },
+              barDelta: { dc: 15, dt: 15, dr: 15 },
+              visual: { ar: "تُوجّه الفرق للعمل الجاهز، ويُؤكد نطاق الفحص، ويُحدّث الوعد بواقعية.", en: "Crews shift to useful work, scope is confirmed, and the promise is updated." },
+              debrief: { ar: "التعافي الذكي يبني على الواقع الحالي دون إنكار الوقت الذي فات.", en: "Smart recovery builds on current reality without erasing lost time." }
+            },
+            {
+              outcomeId: "L2-2B", score: 1, nextNode: "L3-5",
+              shortLabel: { ar: "احتواء آمن مع انتظار", en: "Containment with waiting" },
+              howToGet: { ar: "PHASED + (REDIRECT أو WAIT) مع OVERTIME أو WAIVER أو WAIT.", en: "PHASED + (REDIRECT or WAIT) with OVERTIME, WAIVER, or WAIT." },
+              barDelta: { dc: 5, dt: -4, dr: -2 },
+              visual: { ar: "تتوقف المخاطرة فوراً، لكن تبقى موارد أو ضمانات في وضع انتظار.", en: "Immediate risk stops, but crews or safeguards stay waiting." },
+              debrief: { ar: "احتواء الأزمة خطوة جيدة، لكنه يحتاج خطوة تالية مشتركة لاستعادة الزخم.", en: "Containment needs a shared next step to restore momentum." }
+            },
+            {
+              outcomeId: "L2-2C", score: 0, nextNode: "L3-6",
+              shortLabel: { ar: "أمر لا يعالج القيد الفعلي", en: "Command ignoring constraint" },
+              howToGet: { ar: "اختيار FREEZE أو FORCE أو CANCEL.", en: "Choosing FREEZE, FORCE, or CANCEL." },
+              barDelta: { dc: -8, dt: -10, dr: -10 },
+              visual: { ar: "يستمر التوقف عند قيد حقيقي أو يبقى العمل المتاح معطلاً.", en: "A real constraint blocks release, or ready work remains paused." },
+              debrief: { ar: "فرض أمر موحد ليس بديلاً عن اتفاق يستوعب القيود الفعلية.", en: "A single command cannot replace a plan that respects real limits." }
+            }
+          ]
+        },
+        "L3-9": { id: "L3-9", level: 3, parentOutcome: "L2-3C", prevScore: 6, title: { ar: "آخر وصلة في الالتزام", en: "Complete the final connection" }, subtitle: { ar: "6 نقاط سابقة", en: "6 prior pts" }, context: { ar: "حوّل الفهم والاتفاق القويين إلى مسؤوليات وتسليمات مقبولة.", en: "Turn strong understanding and agreement into accepted handovers." }, endings: ["E27", "E26", "E25"] },
+        "L3-7": { id: "L3-7", level: 3, parentOutcome: "L2-3A", prevScore: 4, title: { ar: "التزام يحمي نقطة الضغط", en: "Protect the strained plan" }, subtitle: { ar: "4 نقاط سابقة", en: "4 prior pts" }, context: { ar: "ثبّت الاتفاق دون تحميل طرف واحد كل الضغط.", en: "Secure the plan without leaving one party to carry the strain." }, endings: ["E19", "E21", "E20"] },
+        "L3-8": { id: "L3-8", level: 3, parentOutcome: "L2-3B", prevScore: 3, title: { ar: "إعادة بناء التعاون", en: "Reconnect the parties" }, subtitle: { ar: "3 نقاط سابقة", en: "3 prior pts" }, context: { ar: "أعد ربط مساهمات القادة في التزام متبادل واقعي.", en: "Reconnect the leaders through realistic responsibilities and handovers." }, endings: ["E23", "E22", "E24"] },
+        "L3-2": { id: "L3-2", level: 3, parentOutcome: "L2-1B", prevScore: 4, title: { ar: "اتفاق قوي يحتاج تسليماً", en: "Secure the shared plan" }, subtitle: { ar: "4 نقاط سابقة", en: "4 prior pts" }, context: { ar: "اربط الاتفاق بمخرجات لها مالك واضح ومستلم مؤكد.", en: "Connect the shared plan to owned outputs and confirmed handovers." }, endings: ["E04", "E05", "E06"] },
+        "L3-3": { id: "L3-3", level: 3, parentOutcome: "L2-1C", prevScore: 2, title: { ar: "فجوة باقية تحتاج حماية", en: "Close the remaining gap" }, subtitle: { ar: "نقطتان سابقتان", en: "2 prior pts" }, context: { ar: "عيّن مسؤولاً واضحاً وخطوة تالية لنقطة الضغط المتبقية.", en: "Give the unresolved strain a clear owner and next step." }, endings: ["E09", "E07", "E08"] },
+        "L3-1": { id: "L3-1", level: 3, parentOutcome: "L2-1A", prevScore: 1, title: { ar: "توقف يحتاج بداية مملوكة", en: "An owned restart" }, subtitle: { ar: "نقطة سابقة", en: "1 prior pt" }, context: { ar: "حوّل التوقف إلى خطة عودة بمسؤول وشروط وتسليم واضح.", en: "Turn the pause into an owned restart with clear conditions." }, endings: ["E03", "E02", "E01"] },
+        "L3-4": { id: "L3-4", level: 3, parentOutcome: "L2-2A", prevScore: 3, title: { ar: "تعافٍ على الوقت الحقيقي", en: "Commit to actual recovery" }, subtitle: { ar: "3 نقاط سابقة", en: "3 prior pts" }, context: { ar: "ابنِ الالتزام على وقت الجاهزية الفعلي مع احتساب التأخير السابق.", en: "Commit using actual readiness while accounting for earlier delay." }, endings: ["E11", "E12", "E10"] },
+        "L3-5": { id: "L3-5", level: 3, parentOutcome: "L2-2B", prevScore: 1, title: { ar: "من الاحتواء إلى الفعل", en: "From containment to action" }, subtitle: { ar: "نقطة سابقة", en: "1 prior pt" }, context: { ar: "اربط خروج الموارد من الانتظار بتسليم مؤكد.", en: "Connect waiting crews to a confirmed handover and useful action." }, endings: ["E13", "E15", "E14"] },
+        "L3-6": { id: "L3-6", level: 3, parentOutcome: "L2-2C", prevScore: 0, title: { ar: "وعد جديد قابل للتنفيذ", en: "Credible recovery promise" }, subtitle: { ar: "0 نقاط سابقة", en: "0 prior pts" }, context: { ar: "ابنِ خطة إنقاذ آمنة بدل التمسك بالوعد القديم.", en: "Build a safe recovery commitment based on today's reality." }, endings: ["E17", "E16", "E18"] }
+      },
+      endings: {
+        E01: { id: "E01", route: "L3-1A", l3: 0, total: 1, bridges: 0, status: "held", title: { ar: "إعادة تشغيل معلّقة", en: "Restart on hold" }, completion: { ar: "الإطلاق معلّق — بلا موعد مؤكد", en: "Held — no confirmed release" }, visual: { ar: "يبقى القفل مغلقاً عند الحلقة الناقصة مع بقاء التقدم السابق.", en: "The missing link holds release while earlier progress stays visible." }, debrief: { ar: "بقيت مسؤولية أو جاهزية ناقصة؛ فلم يتحول التوقف إلى خطة قابلة للتنفيذ.", en: "A missing owner or condition prevented turning the pause into action." } },
+        E02: { id: "E02", route: "L3-1B", l3: 1, total: 2, bridges: 1, status: "verified", title: { ar: "عودة أبطأ", en: "Slower restart" }, completion: { ar: "اكتمال فعلي مع انتظار إضافي", en: "Verified with extra waiting" }, visual: { ar: "ينتظر المخرج الجاهز قبل التسليم ثم يفتح الممر متأخراً.", en: "A ready output waits before handover, then the crossing opens later." }, debrief: { ar: "خطة العودة صالحة، لكن توقيت التسليم أضاف انتظاراً يمكن تجنبه.", en: "The restart works, but handover timing added avoidable waiting." } },
+        E03: { id: "E03", route: "L3-1C", l3: 3, total: 4, bridges: 1, status: "verified", title: { ar: "تعافٍ منضبط", en: "Disciplined restart" }, completion: { ar: "اكتمال موثق وفق الجاهزية", en: "Verified on actual readiness" }, visual: { ar: "تصل المخرجات وتُقبل، ثم يُقفل المعبر ويُفتح بأمان.", en: "Outputs are accepted, enabling safe lock-in and opening." }, debrief: { ar: "المسؤولية الواضحة والتسليمات المؤكدة حوّلت التوقف إلى تعافٍ منضبط.", en: "Clear owners and confirmed handovers turned a standstill into action." } },
+        E04: { id: "E04", route: "L3-2A", l3: 3, total: 7, bridges: 2, status: "verified", title: { ar: "تسليم مرحلي منسق", en: "Coordinated delivery" }, completion: { ar: "اكتمال موثق وفق الجاهزية", en: "Verified on actual readiness" }, visual: { ar: "تصل المخرجات وتُقبل، ثم يُقفل المعبر ويُفتح بأمان.", en: "Outputs are accepted, enabling safe lock-in and opening." }, debrief: { ar: "حميت الاتفاق بمسؤوليات واضحة وتسليمات مقبولة من الجميع.", en: "Clear responsibilities and accepted handovers protected the agreement." } },
+        E05: { id: "E05", route: "L3-2B", l3: 1, total: 5, bridges: 2, status: "verified", title: { ar: "استلام متأخر", en: "Delayed handover" }, completion: { ar: "اكتمال فعلي مع انتظار إضافي", en: "Verified with extra waiting" }, visual: { ar: "ينتظر المخرج الجاهز قبل التسليم ثم يفتح الممر متأخراً.", en: "A ready output waits before handover, then the crossing opens later." }, debrief: { ar: "كان العمل جاهزاً قبل أن يعرف الطرف التالي أنه يستطيع التحرك.", en: "Work was ready before the next person knew they could act." } },
+        E06: { id: "E06", route: "L3-2C", l3: 0, total: 4, bridges: 1, status: "held", title: { ar: "تسليم غير مكتمل", en: "Incomplete handover" }, completion: { ar: "الإطلاق معلّق — بلا موعد مؤكد", en: "Held — no confirmed release" }, visual: { ar: "يبقى القفل مغلقاً عند الحلقة الناقصة مع بقاء التقدم السابق.", en: "The missing link holds release while earlier progress stays visible." }, debrief: { ar: "الاتفاق الجيد وحده لم يكفِ؛ منعت الفجوة الأخيرة التشغيل الآمن.", en: "Good agreement alone was not enough; a missing final condition blocked release." } },
+        E07: { id: "E07", route: "L3-3A", l3: 1, total: 3, bridges: 1, status: "verified", title: { ar: "اكتمال تحت ضغط", en: "Strained delivery" }, completion: { ar: "اكتمال فعلي مع انتظار إضافي", en: "Verified with extra waiting" }, visual: { ar: "ينتظر المخرج الجاهز قبل التسليم ثم يفتح الممر متأخراً.", en: "A ready output waits before handover, then the crossing opens later." }, debrief: { ar: "ضعف المتابعة زاد من تكلفة التسوية السابقة وأضاف تأخيراً.", en: "Weak follow-through added extra waiting to an already strained plan." } },
+        E08: { id: "E08", route: "L3-3B", l3: 0, total: 2, bridges: 1, status: "held", title: { ar: "فجوة أبقت الخطة معلّقة", en: "Gap keeps plan on hold" }, completion: { ar: "الإطلاق معلّق — بلا موعد مؤكد", en: "Held — no confirmed release" }, visual: { ar: "يبقى القفل مغلقاً عند الحلقة الناقصة مع بقاء التقدم السابق.", en: "The missing link holds release while earlier progress stays visible." }, debrief: { ar: "لم يُغلق الجزء غير المحسوم بتسليم صالح، فظل الإطلاق معلّقاً.", en: "The unresolved gap lacked a valid handover, keeping release on hold." } },
+        E09: { id: "E09", route: "L3-3C", l3: 3, total: 5, bridges: 2, status: "verified", title: { ar: "استقرار بعد تسوية", en: "Stabilized agreement" }, completion: { ar: "اكتمال موثق وفق الجاهزية", en: "Verified on actual readiness" }, visual: { ar: "تصل المخرجات وتُقبل، ثم يُقفل المعبر ويُفتح بأمان.", en: "Outputs are accepted, enabling safe lock-in and opening." }, debrief: { ar: "مسؤول واضح وتسليم مؤكد ثبّتا أضعف نقطة في الاتفاق.", en: "Clear ownership and confirmed handovers stabilized the weakest point." } },
+        E10: { id: "E10", route: "L3-4A", l3: 0, total: 3, bridges: 1, status: "held", title: { ar: "تعافٍ غير محسوم", en: "Recovery on hold" }, completion: { ar: "الإطلاق معلّق — بلا موعد مؤكد", en: "Held — no confirmed release" }, visual: { ar: "يبقى القفل مغلقاً عند الحلقة الناقصة مع بقاء التقدم السابق.", en: "The missing link holds release while earlier progress stays visible." }, debrief: { ar: "التعافي يجب أن يعتمد على الجاهزية الفعلية لا على افتراضات البداية.", en: "Recovery must match actual readiness, not initial assumptions." } },
+        E11: { id: "E11", route: "L3-4B", l3: 3, total: 6, bridges: 2, status: "verified", title: { ar: "عودة مشتركة قوية", en: "Shared comeback" }, completion: { ar: "اكتمال موثق وفق الجاهزية", en: "Verified on actual readiness" }, visual: { ar: "تصل المخرجات وتُقبل، ثم يُقفل المعبر ويُفتح بأمان.", en: "Outputs are accepted, enabling safe lock-in and opening." }, debrief: { ar: "اتفاق متوازن والتزام واقعي أعادا التنسيق بعد فجوة البداية.", en: "A balanced plan and realistic commitment rebuilt coordination after the early gap." } },
+        E12: { id: "E12", route: "L3-4C", l3: 1, total: 4, bridges: 1, status: "verified", title: { ar: "تعافٍ بانتظار إضافي", en: "Recovery with waiting" }, completion: { ar: "اكتمال فعلي مع انتظار إضافي", en: "Verified with extra waiting" }, visual: { ar: "ينتظر المخرج الجاهز قبل التسليم ثم يفتح الممر متأخراً.", en: "A ready output waits before handover, then the crossing opens later." }, debrief: { ar: "نجح التعافي، لكن التوقيت أو المتابعة أضافا انتظاراً جديداً.", en: "Recovery succeeded, but timing or follow-through added another delay." } },
+        E13: { id: "E13", route: "L3-5A", l3: 3, total: 4, bridges: 1, status: "verified", title: { ar: "انتظار يتحول إلى فعل", en: "Waiting becomes action" }, completion: { ar: "اكتمال موثق وفق الجاهزية", en: "Verified on actual readiness" }, visual: { ar: "تصل المخرجات وتُقبل، ثم يُقفل المعبر ويُفتح بأمان.", en: "Outputs are accepted, enabling safe lock-in and opening." }, debrief: { ar: "المسؤولية والاستلام المؤكد حوّلا الاحتواء إلى عمل مفيد.", en: "Clear responsibility and confirmed release turned containment into action." } },
+        E14: { id: "E14", route: "L3-5B", l3: 0, total: 1, bridges: 0, status: "held", title: { ar: "تعافٍ عالق", en: "Recovery gridlock" }, completion: { ar: "الإطلاق معلّق — بلا موعد مؤكد", en: "Held — no confirmed release" }, visual: { ar: "يبقى القفل مغلقاً عند الحلقة الناقصة مع بقاء التقدم السابق.", en: "The missing link holds release while earlier progress stays visible." }, debrief: { ar: "منع الخطأ خطوة جيدة، لكنه لم يتحول بعد إلى التزام مشترك قابل للتنفيذ.", en: "Preventing the wrong move did not yet create a workable shared action." } },
+        E15: { id: "E15", route: "L3-5C", l3: 1, total: 2, bridges: 1, status: "verified", title: { ar: "عودة منسقة أبطأ", en: "Slower shared recovery" }, completion: { ar: "اكتمال فعلي مع انتظار إضافي", en: "Verified with extra waiting" }, visual: { ar: "ينتظر المخرج الجاهز قبل التسليم ثم يفتح الممر متأخراً.", en: "A ready output waits before handover, then the crossing opens later." }, debrief: { ar: "اتصلت الأطراف من جديد، لكن فاتت فرصة تسليم أسرع.", en: "The parties reconnected, but a timelier handover would have improved recovery." } },
+        E16: { id: "E16", route: "L3-6A", l3: 1, total: 1, bridges: 0, status: "verified", title: { ar: "استقرار محدود", en: "Limited recovery" }, completion: { ar: "اكتمال فعلي مع انتظار إضافي", en: "Verified with extra waiting" }, visual: { ar: "ينتظر المخرج الجاهز قبل التسليم ثم يفتح الممر متأخراً.", en: "A ready output waits before handover, then the crossing opens later." }, debrief: { ar: "ظهر مسار تعافٍ صالح، مع بقاء أثر الفجوات السابقة والانتظار.", en: "A safe recovery path opened, while still carrying the cost of earlier gaps." } },
+        E17: { id: "E17", route: "L3-6B", l3: 3, total: 3, bridges: 1, status: "verified", title: { ar: "إنقاذ متأخر ومنظم", en: "Late, organized rescue" }, completion: { ar: "اكتمال موثق وفق الجاهزية", en: "Verified on actual readiness" }, visual: { ar: "تصل المخرجات وتُقبل، ثم يُقفل المعبر ويُفتح بأمان.", en: "Outputs are accepted, enabling safe lock-in and opening." }, debrief: { ar: "الالتزام الواضح فتح مسار إنقاذ آمناً دون محو تاريخ القرارات السابقة.", en: "Clear commitment built a safe rescue without erasing earlier choices." } },
+        E18: { id: "E18", route: "L3-6C", l3: 0, total: 0, bridges: 0, status: "held", title: { ar: "الممر معلّق بالكامل", en: "Crossing suspended" }, completion: { ar: "الإطلاق معلّق — بلا موعد مؤكد", en: "Held — no confirmed release" }, visual: { ar: "يبقى القفل مغلقاً بأمان لأن الفجوات الثلاث لم تُغلق.", en: "The crossing stays safely closed as gaps across all 3 levels remain." }, debrief: { ar: "بقيت فجوات الفهم والاتفاق والالتزام مفتوحة؛ المحاولة القادمة تحتاج الحلقات الثلاث.", en: "Unresolved gaps in understanding, agreement, and commitment keep the crossing closed." } },
+        E19: { id: "E19", route: "L3-7A", l3: 3, total: 7, bridges: 2, status: "verified", title: { ar: "حماية التقدم", en: "Progress secured" }, completion: { ar: "اكتمال موثق وفق الجاهزية", en: "Verified on actual readiness" }, visual: { ar: "تصل المخرجات وتُقبل، ثم يُقفل المعبر ويُفتح بأمان.", en: "Outputs are accepted, enabling safe lock-in and opening." }, debrief: { ar: "عالج الالتزام نقطة الضغط وحمى التقدم الذي حققته سابقاً.", en: "The final commitment addressed the strain and protected earlier progress." } },
+        E20: { id: "E20", route: "L3-7B", l3: 0, total: 4, bridges: 1, status: "held", title: { ar: "توقف عند آخر تسليم", en: "Final handover on hold" }, completion: { ar: "الإطلاق معلّق — بلا موعد مؤكد", en: "Held — no confirmed release" }, visual: { ar: "يبقى القفل مغلقاً عند الحلقة الناقصة مع بقاء التقدم السابق.", en: "The missing link holds release while earlier progress stays visible." }, debrief: { ar: "قوة البداية لا تعوض غياب مالك أو شرط صحيح في التسليم الأخير.", en: "Strong early communication cannot replace a valid final handover." } },
+        E21: { id: "E21", route: "L3-7C", l3: 1, total: 5, bridges: 2, status: "verified", title: { ar: "وصول بعد انتظار", en: "Delivery with waiting" }, completion: { ar: "اكتمال فعلي مع انتظار إضافي", en: "Verified with extra waiting" }, visual: { ar: "ينتظر المخرج الجاهز قبل التسليم ثم يفتح الممر متأخراً.", en: "A ready output waits before handover, then the crossing opens later." }, debrief: { ar: "تعمل الخطة بنجاح، لكن المتابعة البطيئة زادت من الضغط السابق.", en: "The plan works, but slow follow-through added to the earlier strain." } },
+        E22: { id: "E22", route: "L3-8A", l3: 1, total: 4, bridges: 1, status: "verified", title: { ar: "استعادة أبطأ للمسار", en: "Slower recovery" }, completion: { ar: "اكتمال فعلي مع انتظار إضافي", en: "Verified with extra waiting" }, visual: { ar: "ينتظر المخرج الجاهز قبل التسليم ثم يفتح الممر متأخراً.", en: "A ready output waits before handover, then the crossing opens later." }, debrief: { ar: "عادت المساهمة المشتركة للعمل، مع انتظار إضافي كان يمكن تجنبه.", en: "Shared contribution returned, though handover timing added extra waiting." } },
+        E23: { id: "E23", route: "L3-8B", l3: 3, total: 6, bridges: 2, status: "verified", title: { ar: "تعاون مستعاد", en: "Cooperation restored" }, completion: { ar: "اكتمال موثق وفق الجاهزية", en: "Verified on actual readiness" }, visual: { ar: "تصل المخرجات وتُقبل، ثم يُقفل المعبر ويُفتح بأمان.", en: "Outputs are accepted, enabling safe lock-in and opening." }, debrief: { ar: "أعادت المسؤوليات الواضحة والتسليمات المؤكدة التعاون بعد تعثر الاتفاق.", en: "Clear responsibilities and confirmed handovers restored cooperation after L2." } },
+        E24: { id: "E24", route: "L3-8C", l3: 0, total: 3, bridges: 1, status: "held", title: { ar: "حلقة أخيرة مفتوحة", en: "Final connection open" }, completion: { ar: "الإطلاق معلّق — بلا موعد مؤكد", en: "Held — no confirmed release" }, visual: { ar: "يبقى القفل مغلقاً عند الحلقة الناقصة مع بقاء التقدم السابق.", en: "The missing link holds release while earlier progress stays visible." }, debrief: { ar: "لم تتحول المعلومات الواضحة إلى التزام عملي قابل للتنفيذ.", en: "Clear information did not become an executable shared commitment." } },
+        E25: { id: "E25", route: "L3-9A", l3: 0, total: 6, bridges: 2, status: "held", title: { ar: "تعثر آخر خطوة", en: "Final-step gap" }, completion: { ar: "الإطلاق معلّق — بلا موعد مؤكد", en: "Held — no confirmed release" }, visual: { ar: "يبقى القفل مغلقاً عند الحلقة الناقصة مع بقاء التقدم السابق.", en: "The missing link holds release while earlier progress stays visible." }, debrief: { ar: "قراران قويان لم يعوّضا فجوة جوهرية في آخر التزام؛ الحلقة الأخيرة حاسمة أيضاً.", en: "Two strong choices could not replace a complete final commitment." } },
+        E26: { id: "E26", route: "L3-9B", l3: 1, total: 7, bridges: 2, status: "verified", title: { ar: "اكتمال مع انتظار", en: "Completion with waiting" }, completion: { ar: "اكتمال فعلي مع انتظار إضافي", en: "Verified with extra waiting" }, visual: { ar: "ينتظر المخرج الجاهز قبل التسليم ثم يفتح الممر متأخراً.", en: "A ready output waits before handover, then the crossing opens later." }, debrief: { ar: "الفهم والاتفاق كانا قويين، لكن المتابعة النهائية أضافت انتظاراً.", en: "Messages and agreement were strong; timelier follow-through would have completed it." } },
+        E27: { id: "E27", route: "L3-9C", l3: 3, total: 9, bridges: 3, status: "verified", title: { ar: "إتقان كامل: فهم واتفاق والتزام", en: "Full Mastery: Understand, Agree, Act" }, completion: { ar: "اكتمال موثق — فتح الممر بالكامل", en: "Verified — full corridor open" }, visual: { ar: "تُقبل جميع التسليمات، يُقفل المعبر، وتنطلق المحطات الست معاً.", en: "All handovers accepted, lock seated, and all six stations move forward together." }, debrief: { ar: "وصلت نفس الحقيقة بمعنى مناسب، وحمى الاتفاق المصالح، وكانت كل التسليمات مملوكة ومقبولة.", en: "Tailored facts, protected shared needs, and owned accepted handovers built a connection people rely on." } }
+      },
+      runbook: [
+        { time: "01", tag: { ar: "قبل اللعب", en: "Before play" }, title: { ar: "دخول المدرب وفتح الشاشتين", en: "Trainer sign-in & two screens" }, action: { ar: "سجّل الدخول بحساب المدرب الثابت، وافتح لوحة المدرب الخاصة على جهازك، وشاشة القاعة المنفصلة على البروجيكتور.", en: "Sign in with the fixed trainer account. Keep trainer controls private and open the separate room screen on the projector." } },
+        { time: "02", tag: { ar: "الانضمام", en: "Join" }, title: { ar: "جلسة واحدة و4 فرق عبر QR", en: "One session, 4 teams via QR" }, action: { ar: "اعرض رمز QR وكود الجلسة على شاشة القاعة؛ ينضم المشاركون لاختيار فريقهم دون بريد أو كلمة مرور (أكثر من عضو لكل فريق).", en: "Show the QR and session code on the room screen. Participants pick their team without email or password." } },
+        { time: "03", tag: { ar: "البدء", en: "Start" }, title: { ar: "تشغيل Linkage والعدّاد", en: "Start Linkage & timer" }, action: { ar: "ابدأ الافتتاحية وعداد الجلسة (حوالي 5 دقائق إرشادية لكل مستوى، ولا تختار اللعبة أي إجابة تلقائياً بدل الفريق).", en: "Start the story and session clock (~5 guided minutes per level; the game never auto-picks an answer)." } },
+        { time: "04", tag: { ar: "المتابعة", en: "Monitor" }, title: { ar: "راقب التقدم دون كشف الحل", en: "Monitor without hinting" }, action: { ar: "تابع النقاط والمستوى وحالة الاتصال من لوحتك الخاصة؛ شاشة القاعة تعرض التقدم والمنافسة على نفس المستوى المكتمل فقط.", en: "Track scores, stage, and connection privately; the room screen compares teams at the latest shared level only." } },
+        { time: "05", tag: { ar: "الدعم", en: "Support" }, title: { ar: "التحكم المشترك والصوت والوقت", en: "Control, audio & extensions" }, action: { ar: "عضو واحد يعدل اللوحة ويمكنه تسليم التحكم لزميله مع بقاء المسودة؛ ساعد في الصوت أو الاتصال ومدّد الوقت المشترك عند الحاجة.", en: "One member edits and can pass control without losing drafts. Assist with audio/connection and extend shared time if needed." } },
+        { time: "06", tag: { ar: "قرب الإغلاق", en: "Near close" }, title: { ar: "تنبيه الوقت المتبقي", en: "Remaining time notice" }, action: { ar: "يتبع التنبيه الوقت المتبقي فعلياً بعد أي تمديد؛ ولا تُخصم أي نقاط بسبب الوقت أو أدوات إتاحة القراءة والصوت.", en: "Notices follow real remaining time including extensions; time or accessibility tools never deduct points." } },
+        { time: "07", tag: { ar: "النتائج", en: "Reveal" }, title: { ar: "كشف الجسور الرسمية (من 3)", en: "Reveal official bridges (of 3)" }, action: { ar: "اكشف النتائج عند جاهزية الفرق أو إغلاق الإدخال؛ الفريق غير المكتمل (Pending) دون ترتيب، والمكتمل بصفر له نتيجة صحيحة.", en: "Reveal when teams are ready or input closes. Pending teams stay unranked; a completed zero-score run is valid." } },
+        { time: "08", tag: { ar: "الختام", en: "Close" }, title: { ar: "تثبيت التعلّم والانتقال", en: "Close the learning" }, action: { ar: "اربط قرارات الفرق بالمهارات الثلاث (الفهم ← الاتفاق ← الالتزام). لا توجد درجات يدوية، وأي نشاط تالٍ مستقل تماماً عن جسور Linkage.", en: "Connect decisions to understanding, agreement, and commitment. No manual scores; any next activity is completely independent." } }
+      ]
+    };
+
+    const UI_STRINGS = {
+      ar: {
+        brandTitle: "Linkage! — عبور خط الزوال",
+        navOverview: "فكرة اللعبة",
+        navModelAnswer: "الإجابة النموذجية (9/9)",
+        navMetrics: "المؤشرات الثلاثة",
+        navTree: "شجرة القرارات (27)",
+        navScoring: "النقاط والجسور",
+        navRunbook: "دليل المدرب",
+        langBtn: "English",
+        heroTitle: 'لعبة <span class="text-[#FFBC3A]">Linkage!</span> — جسور نبنيها بالتواصل',
+        howItWorks: "يلعب الفريق كوحدة واحدة (دون توزيع أدوار)، ويبني رسائله واتفاقه وتسليماته بالسحب أو اللمس — وليس كأسئلة اختيار من متعدد — ثم يشاهد أثر قراره في القصة ويقرأ تعقيبه الخاص.",
+        ctaModelAnswer: "الإجابة النموذجية (كيف تحصل على 9/9)",
+        ctaMetrics: "كيف تتحرك المؤشرات؟",
+        ctaExploreTree: "شجرة القرارات (27)",
+        kpiMinUnit: "دقيقة",
+        kpiDuration: "~27 دقيقة لعب + كشف",
+        kpiTeamsUnit: "فرق",
+        kpiTeams: "في الجلسة الواحدة",
+        kpiPaths: "3 مستويات • 27 نهاية",
+        kpiBridgesUnit: "جسور",
+        kpiBridges: "الحد الأقصى (من 9 نقاط)",
+        skillsHeading: "ماذا يتعلم المشاركون فعلاً؟ (المهارات الثلاث)",
+        skillsSub: "كل مستوى يبني على نتيجة المستوى الذي قبله",
+        charsHeading: "الأطراف الثلاثة في القصة",
+        storyFacts: "ثوابت القصة: 4 محطات جاهزة للعمل، ومحطتان (5 و6) تنتظران معبراً آمناً، وفحص السلامة يحتاج 48 ساعة متصلة لا تُختصر؛ الحل يكون بالتواصل والاتفاق والالتزام لا بتجاوز الأمان.",
+        maBadge: "مرجع المدرب الكامل — مطابق 100% لكود اللعبة",
+        maHeading: "الإجابة النموذجية التفصيلية لكل مستوى (كيف تحصل على 9 / 9؟)",
+        maSub: "هنا ستجد كل بطاقة وكل مفتاح وكل خطوة داخل اللعبة، وما الاختيار الصحيح تماماً (+3)، وما الذي يعطي (+1) أو (0)، مع محاكي مباشر يحسب الدرجة والمؤشرات فوراً.",
+        goldenSummaryTitle: "🏆 وصفة الدرجة الكاملة (9 / 9 ← 3 جسور ← النهاية E27)",
+        goldenBarsSummary: "المؤشرات النهائية: الوضوح 100 • الثقة 95 • الجاهزية 100",
+        maTab1: "المستوى 1: البطاقات الـ 6 (A–F)",
+        maTab2: "المستوى 2: المفاتيح الـ 3 (9 خيارات)",
+        maTab3: "المستوى 3: الخطوات الـ 5 للتسليم",
+        metBadge: "مؤشرات حالة القصة (Story Condition Bars)",
+        metHeading: "الوضوح (Clarity) • الثقة (Trust) • جاهزية العبور (Readiness)",
+        metSub: "كيف تزيد وكيف تقل بالضبط في كل مستوى ولماذا؟ (معادلات اللعبة الحقيقية خطوة بخطوة)",
+        metImportantNote: "<strong>معلومة جوهرية من داخل اللعبة:</strong> تبدأ المؤشرات الثلاثة جميعاً عند <strong>50 من 100</strong> (بحد أدنى 0 وأقصى 100). هذه المؤشرات تُظهر <strong>حالة القصة والعلاقات والتشغيل</strong> بعد كل قرار، لكنها <strong>ليست نقاطاً ولا تغيّر عدد الجسور الرسمية</strong> (الجسور تُحسب فقط من مجموع نقاط المستويات الثلاثة من 9).",
+        metTableTitle: "جدول التغيّرات الدقيقة للمؤشرات عبر المستويات الثلاثة",
+        metTableSub: "البداية دائماً: 50 / 50 / 50",
+        treeHeading: 'شجرة القرارات الكاملة (<span dir="ltr" class="inline-block">1 → 3 → 9 → 27</span>)',
+        treeHint: "13 موقفاً و39 نتيجة وتعقيباً و27 نهاية — اضغط على أي بطاقة لترى الاختيارات الفعلية التي توصل إليها وأثرها على القصة والمؤشرات.",
+        modeTree: "الشجرة الكاملة",
+        modePath: "مسار مقروء",
+        modeMatrix: "كل النهايات (27)",
+        presetLabel: "جرّب مساراً جاهزاً:",
+        presetGolden: "الأقوى E27 (9/9)",
+        presetRecovery: "تعافٍ بعد تعثر E11 (6/9)",
+        presetFinalGap: "فجوة آخر خطوة E25 (6/9)",
+        presetZero: "توقف كامل E18 (0/9)",
+        zoomFit: "عرض الكل",
+        leg3: "+3 نقاط / 3 جسور",
+        leg2: "جسران",
+        leg1: "+1 نقطة / جسر",
+        leg0: "0 نقاط / 0 جسور",
+        treeDragTip: "اسحب لتحريك الشجرة • مرّر المؤشر على أي بطاقة لتكبيرها، واضغط عليها لعرض تفاصيلها أسفلها",
+        filterAll: "الكل (27)",
+        filter3: "3 جسور (1)",
+        filter2: "جسران (8)",
+        filter1: "جسر واحد (14)",
+        filter0: "0 جسور (4)",
+        searchPlaceholder: "ابحث: E27 أو اسم النهاية...",
+        scoringHeading: "النقاط والجسور الرسمية (3 جسور فقط)",
+        convTableTitle: "تحويل مجموع النقاط (من 9) إلى جسور (من 3)",
+        brZero: "جسور (4 نهايات)", brOne: "جسر (14 نهاية)", brTwo: "جسران (8 نهايات)", brThree: "جسور (E27 فقط)",
+        noEightNote: "ملاحظة: المجموع 8 غير ممكن رياضياً مع درجات (0 / 1 / 3).",
+        tieTitle: "الترتيب والمنافسة العادلة:",
+        tie1: "عدد الجسور الرسمية (0 إلى 3) ← ثم مجموع النقاط (0 إلى 9).",
+        tie2: "درجة المستوى الثالث (L3)، وإذا استمر التساوي يتشارك الفريقان المركز.",
+        tie3: "السرعة لا تحسم التعادل أبداً، والفريق غير المكتمل (Pending) دون ترتيب.",
+        simTitle: "جرّب حساب أي مسار (L1 + L2 + L3)",
+        calcL1: "المستوى 1", calcL2: "المستوى 2", calcL3: "المستوى 3",
+        simTotalBrLabel: "الجسور",
+        simPtsLabel: "المجموع",
+        simEndLabel: "النهاية",
+        bridgeDistinction: "💡 فرق مهم: جسور الجائزة (0–3) تُحسب من النقاط، أما فتح الجسر في القصة فيعتمد على استيفاء شروط المستوى الثالث — فقد يكسب فريق جسرين من نقاطه المبكرة بينما يظل الإطلاق النهائي معلّقاً بسبب تسليم ناقص في L3.",
+        runbookHeading: "دليل المدرب السريع (30 دقيقة)",
+        runbookSub: "النقاط تُحسب تلقائياً، ولوحة المدرب خاصة، بينما شاشة القاعة تعرض التقدم والمنافسة دون كشف الإجابات.",
+        resetChecks: "إعادة ضبط",
+        verifiedStatus: "مكتمل وموثق",
+        heldStatus: "معلّق بأمان",
+        l1Step: "المستوى 1 — تحدث بلغتهم",
+        l2Step: "المستوى 2 — أرضية مشتركة",
+        l3Step: "المستوى 3 — النهاية",
+        storyEffectLabel: "ما يظهر في القصة:",
+        learningLabel: "ما يتعلمه الفريق:",
+        choicesLeadLabel: "الاختيارات التي توصل هنا:",
+        metricsEstimateLabel: "الأثر التراكمي على المؤشرات (تقديري من البداية 50/50/50):",
+        openInTree: "عرض في الشجرة",
+        clarityLbl: "الوضوح (Clarity)",
+        trustLbl: "الثقة (Trust)",
+        readinessLbl: "جاهزية العبور (Readiness)"
+      },
+      en: {
+        brandTitle: "Linkage! The Meridian Crossing",
+        navOverview: "Overview",
+        navModelAnswer: "Model Answer (9/9)",
+        navMetrics: "Story Metrics",
+        navTree: "Decision Tree (27)",
+        navScoring: "Scoring & Bridges",
+        navRunbook: "Trainer Guide",
+        langBtn: "العربية",
+        heroTitle: '<span class="text-[#FFBC3A]">Linkage!</span> — Building Bridges Through Communication',
+        howItWorks: "Each team plays as one collective unit (no fixed roles), building messages, plans, and handovers by dragging or tapping — not multiple-choice — then watches the story impact and reads its tailored debrief.",
+        ctaModelAnswer: "Model Answer (How to Get 9/9)",
+        ctaMetrics: "How Metrics Move",
+        ctaExploreTree: "Decision Tree (27)",
+        kpiMinUnit: "min",
+        kpiDuration: "~27 min play + reveal",
+        kpiTeamsUnit: "teams",
+        kpiTeams: "in one session",
+        kpiPaths: "3 levels • 27 endings",
+        kpiBridgesUnit: "bridges",
+        kpiBridges: "maximum (of 9 pts)",
+        skillsHeading: "What Participants Actually Learn (3 Skills)",
+        skillsSub: "Each level inherits the consequences of the previous level",
+        charsHeading: "The Three Leaders in the Story",
+        storyFacts: "Story constants: 4 stations are ready to operate, 2 stations (5 & 6) need a safe crossing, and the 48-hour structural check cannot be shortened; success comes from communication, agreement, and commitment — never bypassing safety.",
+        maBadge: "Complete Facilitator Reference — 100% Grounded in Game Code",
+        maHeading: "Detailed Model Answer for Every Level (How to Score 9 / 9)",
+        maSub: "Every single card, switch, and step in the game: exact +3 choices, what triggers +1 or 0, plus a live interactive simulator that computes exact scores and Clarity / Trust / Readiness bars.",
+        goldenSummaryTitle: "🏆 The 9 / 9 Golden Recipe (3 Bridges → Ending E27)",
+        goldenBarsSummary: "Final Story Bars: Clarity 100 • Trust 95 • Readiness 100",
+        maTab1: "Level 1: The 6 Fact Cards (A–F)",
+        maTab2: "Level 2: The 3 Switches (9 Keys)",
+        maTab3: "Level 3: The 5 Handover Steps",
+        metBadge: "Story Condition Bars",
+        metHeading: "Clarity • Trust • Crossing Readiness",
+        metSub: "Exactly what makes each bar increase or decrease in every level, and why (exact formulas from the game engine).",
+        metImportantNote: "<strong>Key Game Rule:</strong> All three bars start at <strong>50 / 100</strong> (clamped 0–100). They display the <strong>health of the story, relationships, and operations</strong> after each decision — they are <strong>not points and do not change your official Bridges</strong> (Bridges depend strictly on your 0–9 score).",
+        metTableTitle: "Exact Bar Delta Table Across All 3 Levels",
+        metTableSub: "Always starts at: 50 / 50 / 50",
+        treeHeading: 'Full Decision Tree (<span dir="ltr" class="inline-block">1 → 3 → 9 → 27</span>)',
+        treeHint: "13 decision nodes, 39 outcomes, and 27 endings — click any card to inspect the exact choices that lead there and their impact on the story and metrics.",
+        modeTree: "Full Tree",
+        modePath: "Readable Path",
+        modeMatrix: "All 27 Endings",
+        presetLabel: "Try a preset route:",
+        presetGolden: "Best E27 (9/9)",
+        presetRecovery: "Comeback E11 (6/9)",
+        presetFinalGap: "Final-Step Gap E25 (6/9)",
+        presetZero: "Full Hold E18 (0/9)",
+        zoomFit: "Fit All",
+        leg3: "+3 pts / 3 bridges",
+        leg2: "2 bridges",
+        leg1: "+1 pt / 1 bridge",
+        leg0: "0 pts / 0 bridges",
+        treeDragTip: "Drag to pan • Click any card to inspect details below",
+        filterAll: "All (27)",
+        filter3: "3 Bridges (1)",
+        filter2: "2 Bridges (8)",
+        filter1: "1 Bridge (14)",
+        filter0: "0 Bridges (4)",
+        searchPlaceholder: "Search: E27 or ending title...",
+        scoringHeading: "Official Points & Bridges (Max 3 Bridges)",
+        convTableTitle: "Converting Total Points (of 9) to Bridges (of 3)",
+        brZero: "Bridges (4 endings)", brOne: "Bridge (14 endings)", brTwo: "Bridges (8 endings)", brThree: "Bridges (E27 only)",
+        noEightNote: "Note: A total of 8 is mathematically impossible with scores of (0 / 1 / 3).",
+        tieTitle: "Ranking & Fair Competition:",
+        tie1: "Official Bridges (0–3) → then Raw Points (0–9).",
+        tie2: "Level 3 score (L3); if still tied, teams share the same rank.",
+        tie3: "Speed never breaks ties; incomplete (Pending) teams stay unranked.",
+        simTitle: "Test Any Route (L1 + L2 + L3)",
+        calcL1: "Level 1", calcL2: "Level 2", calcL3: "Level 3",
+        simTotalBrLabel: "Bridges",
+        simPtsLabel: "Total",
+        simEndLabel: "Ending",
+        bridgeDistinction: "💡 Key distinction: Award Bridges (0–3) come from total points, while opening the crossing in the story depends on Level 3 conditions — a team can earn 2 bridges from early points while the final release stays on hold due to a Level 3 gap.",
+        runbookHeading: "30-Minute Facilitator Quick Guide",
+        runbookSub: "Scoring is automatic, trainer controls stay private, and the room screen displays progress without revealing answers.",
+        resetChecks: "Reset",
+        verifiedStatus: "Verified Open",
+        heldStatus: "Held Safely",
+        l1Step: "Level 1 — Speak Their Language",
+        l2Step: "Level 2 — Find Common Ground",
+        l3Step: "Level 3 — Final Outcome",
+        storyEffectLabel: "Story impact:",
+        learningLabel: "Key learning:",
+        choicesLeadLabel: "Choices that lead here:",
+        metricsEstimateLabel: "Cumulative Story Bars (starting from 50 / 50 / 50):",
+        openInTree: "Open in Tree",
+        clarityLbl: "Clarity",
+        trustLbl: "Trust",
+        readinessLbl: "Crossing Readiness"
+      }
+    };
+
+    const state = {
+      lang: "ar",
+      maTab: "l1",
+      viewMode: "tree",
+      matrixFilter: "all",
+      matrixQuery: "",
+      selectedL1Index: 0,
+      selectedL2Index: 0,
+      selectedL3Index: 0,
+      zoom: 0.42,
+      autoFit: true,
+      checkedSteps: {},
+      // Interactive sandbox drafts
+      simL1: {
+        broadcast: false,
+        holds: { tariq: false, nadia: false, faisal: false },
+        sockets: { tariq: ["A", "B"], nadia: ["A", "C", "D"], faisal: ["A", "E", "F"] }
+      },
+      simL2: { scope: "PHASED", crew: "REDIRECT", shift: "ROTATE" },
+      simL3: {
+        owners: { D1: "TARIQ", D2: "NADIA", D3: "FAISAL" },
+        receivers: { D1: "FAISAL", D2: "TARIQ", D3: "NADIA" },
+        gates: ["A", "B", "C"],
+        window: "EARLIEST",
+        sync: "BELL12"
+      }
+    };
+
+    try {
+      const saved = localStorage.getItem("linkage_guide_v3_state");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.checkedSteps) state.checkedSteps = parsed.checkedSteps;
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem("linkage_guide_v3_state", JSON.stringify({ checkedSteps: state.checkedSteps })); } catch (e) {}
+    }
+
+    function t(key) { return UI_STRINGS[state.lang][key] || key; }
+    function loc(obj) { return obj ? (obj[state.lang] || obj.ar || "") : ""; }
+    function tierColor(score) { return score === 3 ? "#40BDA9" : score === 1 ? "#FFBC3A" : "#F26A44"; }
+    function bridgeColor(b) { return b === 3 ? "#40BDA9" : b === 2 ? "#4D88E8" : b === 1 ? "#FFBC3A" : "#F26A44"; }
+    function fmtDelta(d) { return d > 0 ? `+${d}` : d < 0 ? `−${Math.abs(d)}` : "±0"; }
+    function deltaColor(d) { return d > 0 ? "#40BDA9" : d < 0 ? "#F26A44" : "#FFBC3A"; }
+
+    // =========================================================================
+    // EXACT ENGINE EVALUATORS (Mirrored 1:1 from index.html)
+    // =========================================================================
+    function evalL1Exact(d) {
+      const WHO = ["tariq", "nadia", "faisal"];
+      const all = ["A", "B", "C", "D", "E", "F"];
+      const packets = {};
+      for (const w of WHO) {
+        if (d.broadcast) packets[w] = all.slice();
+        else if (d.holds[w]) packets[w] = [];
+        else packets[w] = [...new Set(d.sockets[w] || [])].slice(0, 3).sort();
+      }
+      const per = {};
+      for (const w of WHO) {
+        const p = packets[w];
+        const missing = L1_REQ[w].filter(x => !p.includes(x));
+        const noise = p.filter(x => !L1_REQ[w].includes(x) && !L1_OPT[w].includes(x));
+        per[w] = { packet: p, empty: p.length === 0, missing, noise, complete: missing.length === 0 };
+      }
+      let score, flags = [];
+      if (d.broadcast) { score = 1; flags = ["BROADCAST"]; }
+      else {
+        const empties = WHO.filter(w => per[w].empty);
+        for (const w of WHO) {
+          if (per[w].empty) { flags.push("OMIT_" + w.toUpperCase()); continue; }
+          if (per[w].missing.length) flags.push("MISSING_" + w.toUpperCase());
+          if (per[w].noise.length) flags.push("NOISE_" + w.toUpperCase());
+        }
+        if (empties.length) score = 0;
+        else if (flags.length === 0) { score = 3; flags = ["TAILORED"]; }
+        else score = 1;
+      }
+      const has = (w, ...xs) => xs.every(x => packets[w].includes(x));
+      const board = has("tariq", "A", "B") ? (packets.tariq.includes("C") || packets.tariq.includes("D") ? "OVERLOAD" : "CLEAR") : "UNCLEAR";
+      const running = has("nadia", "C", "D");
+      const crew = has("faisal", "E", "F") ? "HUBS14" : packets.faisal.includes("F") ? "DEPOT" : "MOVING";
+      const essential = WHO.filter(w => per[w].complete).length;
+      const noiseN = WHO.filter(w => per[w].noise.length).length;
+      const omitted = WHO.filter(w => per[w].empty).length;
+      const bars = {
+        clarity: clamp(50 + 8 * essential - 4 * (3 - essential) - 3 * noiseN),
+        trust: clamp(50 + 5 * (3 - omitted) - 8 * omitted - 3 * noiseN),
+        readiness: clamp(50 + (running ? 8 : -8) + (crew === "HUBS14" ? 8 : crew === "DEPOT" ? 0 : -8) + (board === "CLEAR" ? 4 : 0))
+      };
+      const outcome = score === 1 ? "L1-A" : score === 0 ? "L1-B" : "L1-C";
+      const next = score === 1 ? "L2-1" : score === 0 ? "L2-2" : "L2-3";
+      return { score, flags, outcome, next, bars, essential, noiseN, omitted, board, running, crew, per };
+    }
+
+    function evalL2Exact(d) {
+      const { scope, crew: cc, shift } = d;
+      let score;
+      if (scope === "PHASED" && cc === "REDIRECT" && shift === "ROTATE") score = 3;
+      else if (scope === "PHASED" && (cc === "REDIRECT" || cc === "WAIT")) score = 1;
+      else score = 0;
+
+      const flags = [];
+      if (scope === "FREEZE") flags.push("FULL_FREEZE");
+      if (scope === "FORCE") flags.push("FORCED_PUSH");
+      if (scope === "FREEZE" && cc === "REDIRECT") flags.push("CONFLICT");
+      if (cc === "CANCEL") flags.push("CANCELLED");
+      if (cc === "WAIT") flags.push("IDLE_CREWS");
+      if (shift === "OVERTIME") flags.push("OVERTIME");
+      if (shift === "WAIVER") flags.push("WAIVER");
+      if (!flags.length) flags.push("BALANCED");
+
+      const crewState = scope === "FREEZE" ? "FROZEN" : scope === "FORCE" ? "SAFETY_HOLD" : cc === "CANCEL" ? "CANCELLED" : cc === "WAIT" ? "WAITING" : "PRECHECK";
+      const labState = shift === "OVERTIME" ? "OVERTIME" : "ROTATED";
+      const base = { 3: [15, 15, 15], 1: [5, 0, 3], 0: [-8, -10, -10] }[score];
+      let [dc, dt, dr] = base;
+      const extras = [];
+      if (shift === "WAIVER") { dt -= 4; extras.push("WAIVER: Trust −4"); }
+      if (cc === "WAIT") { dt -= 4; extras.push("WAIT: Trust −4"); }
+      if (labState === "OVERTIME") { dr -= 5; extras.push("OVERTIME: Readiness −5"); }
+      if (crewState === "WAITING") { dr -= 4; extras.push("WAITING: Readiness −4"); }
+      return { score, flags, dc, dt, dr, base, extras };
+    }
+
+    function evalL3Exact(d) {
+      const RIGHT_OWNER = { D1: "TARIQ", D2: "NADIA", D3: "FAISAL" };
+      const RIGHT_RECEIVER = { D1: "FAISAL", D2: "TARIQ", D3: "NADIA" };
+      const flags = [];
+      if (["D1", "D2", "D3"].some(k => !d.owners[k] || d.owners[k] === "SHARED")) flags.push("OWNER_MISSING");
+      if (["D1", "D2", "D3"].some(k => d.owners[k] && d.owners[k] !== "SHARED" && d.owners[k] !== RIGHT_OWNER[k])) flags.push("OWNER_WRONG");
+      if (["D1", "D2", "D3"].some(k => d.receivers[k] !== RIGHT_RECEIVER[k])) flags.push("RECEIVER_WRONG");
+      const g = d.gates;
+      if (new Set(g).size !== 3) flags.push("GATE_MISSING");
+      else if (g[2] !== "C") flags.push("GATE_ORDER");
+      if (d.window === "EARLY") flags.push("WINDOW_EARLY");
+      if (d.sync === "NOACK") flags.push("ACK_MISSING");
+
+      const weak = flags.length > 0;
+      const moderate = [];
+      if (!weak && d.window === "DEFER") moderate.push("WINDOW_DEFER");
+      if (!weak && d.sync === "LATE") moderate.push("DAILY_REVIEW_WAIT");
+      const score = weak ? 0 : moderate.length ? 1 : 3;
+      const base = { 3: [15, 15, 15], 1: [5, 3, 4], 0: [-15, -15, -15] }[score];
+      return { score, flags: weak ? flags : (moderate.length ? moderate : ["FULL_COMMITMENT"]), dc: base[0], dt: base[1], dr: base[2], held: weak };
+    }
+
+    // =========================================================================
+    // RENDER GOLDEN ROADMAP + MODEL ANSWER TABS
+    // =========================================================================
+    function renderGoldenRoadmap() {
+      const isAr = state.lang === "ar";
+      const steps = [
+        {
+          lv: "L1 (+3)", color: "#40BDA9",
+          title: isAr ? "1. وزّع البطاقات (Speak Their Language)" : "1. Assign Facts (Speak Their Language)",
+          body: isAr
+            ? "<strong>طارق (Tariq):</strong> A + B<br><strong>نادية (Nadia):</strong> A + C + D<br><strong>فيصل (Faisal):</strong> A + E + F<br><span class='text-[#40BDA9]'>البطاقة A للثلاثة • Broadcast OFF • Hold OFF</span>"
+            : "<strong>Tariq:</strong> A + B<br><strong>Nadia:</strong> A + C + D<br><strong>Faisal:</strong> A + E + F<br><span class='text-[#40BDA9]'>Fact A goes to all 3 • Broadcast OFF • Hold OFF</span>"
+        },
+        {
+          lv: "L2 (+3)", color: "#4D88E8",
+          title: isAr ? "2. اضبط المفاتيح الـ 3 (Find Common Ground)" : "2. Set the 3 Switches (Find Common Ground)",
+          body: isAr
+            ? "<strong>النطاق:</strong> Keep Gates 1-4 active; hold Gates 5-6 (PHASED)<br><strong>الفرق:</strong> Confirm/Deploy/Reroute to Gates 1-4 (REDIRECT)<br><strong>الورديات:</strong> 48-hour proof on rotating builder shifts (ROTATE)"
+            : "<strong>Scope:</strong> Keep Gates 1-4 active; hold Gates 5-6 (PHASED)<br><strong>Crews:</strong> Confirm/Deploy/Reroute to Gates 1-4 (REDIRECT)<br><strong>Shifts:</strong> 48-hour proof on rotating builder shifts (ROTATE)"
+        },
+        {
+          lv: "L3 (+3)", color: "#FFBC3A",
+          title: isAr ? "3. خطوات التسليم الـ 5 (From Agreement to Action)" : "3. 5 Handover Steps (From Agreement to Action)",
+          body: isAr
+            ? "<strong>Owners:</strong> D1 Tariq • D2 Nadia • D3 Faisal<br><strong>Receivers:</strong> D1 Faisal • D2 Tariq • D3 Nadia<br><strong>Conditions:</strong> (A & B) → C last • <strong>Start:</strong> Earliest (الأوسط)<br><strong>Handover:</strong> Signal bell / Written notice (receiver confirms)"
+            : "<strong>Owners:</strong> D1 Tariq • D2 Nadia • D3 Faisal<br><strong>Receivers:</strong> D1 Faisal • D2 Tariq • D3 Nadia<br><strong>Conditions:</strong> (A & B) → C last • <strong>Start:</strong> Earliest (Middle)<br><strong>Handover:</strong> Signal bell or Written notice (receiver confirms)"
+        }
+      ];
+      document.getElementById("golden-roadmap-grid").innerHTML = steps.map(s => `
+        <div class="rounded-2xl bg-[#080828]/75 border p-3.5 space-y-1.5" style="border-color:${s.color}55">
+          <div class="flex items-center justify-between font-black">
+            <span style="color:${s.color}">${s.title}</span>
+            <span class="px-2 py-0.5 rounded text-[11px]" style="background:${s.color}22;color:${s.color}">${s.lv}</span>
+          </div>
+          <div class="text-[#EBF4FF]/90 leading-relaxed">${s.body}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderModelAnswerTab() {
+      const container = document.getElementById("ma-content");
+      const isAr = state.lang === "ar";
+      document.querySelectorAll(".ma-tab-btn").forEach(btn => {
+        const active = btn.getAttribute("data-ma-tab") === state.maTab;
+        btn.className = active
+          ? "ma-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#4D88E8] text-white shadow-lg"
+          : "ma-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#EBF4FF]/10 text-[#EBF4FF]/80 hover:bg-[#EBF4FF]/20";
+      });
+
+      if (state.maTab === "l1") {
+        const res = evalL1Exact(state.simL1);
+        const col = tierColor(res.score);
+        const leaders = [
+          { k: "tariq", name: isAr ? "طارق (حارس المجلس)" : "Tariq (Council)", req: "A, B", opt: "E, F", noise: "C, D", color: "#FFBC3A" },
+          { k: "nadia", name: isAr ? "نادية (كبيرة المعماريين)" : "Nadia (Architect)", req: "A, C, D", opt: isAr ? "لا يوجد" : "None", noise: "B, E, F", color: "#40BDA9" },
+          { k: "faisal", name: isAr ? "فيصل (قائد العبور)" : "Faisal (Crossing)", req: "A, E, F", opt: isAr ? "لا يوجد" : "None", noise: "B, C, D", color: "#4D88E8" }
+        ];
+        const flagAr = {
+          TAILORED: "أحسنت! تلقّى كل قائد الحقائق المطلوبة بدقة دون أي تفاصيل زائدة.",
+          BROADCAST: "بث عام: الجميع تلقّى الـ 6 بطاقات، مما سبّب تشويشاً وعبئاً زائداً (خاصة لطارق الذي تلقّى C و D).",
+          OMIT_TARIQ: "لم يتلقَّ طارق أي تحديث (فارغ أو Hold) ← 0 نقاط مباشرة.",
+          OMIT_NADIA: "لم تتلقَّ نادية أي تحديث ← بقي فحص الـ 48 ساعة متوقفاً ← 0 نقاط مباشرة.",
+          OMIT_FAISAL: "لم يتلقَّ فيصل أي تحديث ← تحرّكت الفرق وفق الخطة القديمة ← 0 نقاط مباشرة.",
+          MISSING_TARIQ: "تنقص طارق بطاقة إلزامية (يحتاج البطاقتين A و B).",
+          MISSING_NADIA: "تنقص نادية بطاقة إلزامية (تحتاج البطاقات A و C و D).",
+          MISSING_FAISAL: "تنقص فيصل بطاقة إلزامية (يحتاج البطاقات A و E و F).",
+          NOISE_TARIQ: "طارق تلقّى تفاصيل هندسية غير مطلوبة (C أو D) ← ضوضاء.",
+          NOISE_NADIA: "نادية تلقّت تفاصيل لا تخصها (B أو E أو F) ← ضوضاء.",
+          NOISE_FAISAL: "فيصل تلقّى تفاصيل لا تخصه (B أو C أو D) ← ضوضاء."
+        };
+
+        container.innerHTML = `
+          <div class="fade-in space-y-5">
+            <!-- Crucial Aha Rule -->
+            <div class="rounded-2xl bg-[#0E1138]/90 border border-[#EBF4FF]/14 border-s-4 border-s-[#40BDA9] p-4 text-xs sm:text-sm text-[#EBF4FF] leading-relaxed">
+              <strong class="text-[#40BDA9]">${isAr ? "💡 سرّ المستوى الأول (لماذا 6 بطاقات على 3 قادة؟):" : "💡 Level 1 Key Rule (Why 6 cards across 3 leaders?):"}</strong>
+              ${isAr
+                ? "يمكنك وضع <strong>نفس البطاقة عند أكثر من قائد</strong> (بحد أقصى 3 بطاقات لكل قائد). البطاقة <strong>A</strong> هي الحقيقة الأساسية المشتركة التي يجب أن تصل إلى <strong>الثلاثة معاً</strong>، ثم تضيف لكل قائد البطاقتين اللتين تخصان قراره فقط!"
+                : "Any fact card can be placed on <strong>more than one leader</strong> (up to 3 cards per leader). Fact <strong>A</strong> is the shared core status required by <strong>all 3 leaders</strong>, plus each leader's own 1–2 action cards!"}
+            </div>
+
+            <!-- All 6 Fact Cards Reference -->
+            <div class="glass-card rounded-3xl p-5 space-y-3">
+              <h3 class="text-base font-extrabold text-[#FFBC3A]">${isAr ? "البطاقات الـ 6 داخل اللعبة (A إلى F) ومعنى كل بطاقة:" : "All 6 Verified Fact Cards (A to F) in the Game:"}</h3>
+              <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${L1_FACTS.map(f => `
+                  <div class="rounded-2xl bg-[#080828]/75 border border-[#EBF4FF]/15 p-3.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-lg text-sm font-black bg-[#FFBC3A] text-[#080828]">${isAr ? "بطاقة" : "Fact"} ${f.id}</span>
+                      <span class="text-[11px] font-bold text-[#EBF4FF]/65">${loc(f.type)}</span>
+                    </div>
+                    <p class="text-xs font-bold text-[#EBF4FF] leading-relaxed">${isAr ? f.arText : f.enText}</p>
+                    <p class="text-[11px] font-semibold text-[#EBF4FF]/85 bg-[#EBF4FF]/5 border border-[#EBF4FF]/10 rounded-lg px-2 py-1.5 leading-snug" dir="${isAr ? 'ltr' : 'rtl'}">${isAr ? `“${f.enText}”` : f.arText}</p>
+                    <div class="pt-1.5 border-t border-[#EBF4FF]/10 text-[11px] font-extrabold" style="color:${f.whoColor}">← ${loc(f.who)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- L1 Scoring Rules -->
+            <div class="grid md:grid-cols-3 gap-3 text-xs">
+              <div class="glass-card rounded-2xl p-4 border-t-4 border-t-[#40BDA9] space-y-1.5">
+                <div class="font-black text-sm text-[#40BDA9]">+3 ${isAr ? "نقاط (الإجابة النموذجية)" : "Points (Model Answer)"}</div>
+                <p class="text-[#EBF4FF]/90 leading-relaxed">${isAr
+                  ? "طارق: <strong>A + B</strong> (ومسموح إضافة E أو F اختيارياً) • نادية: <strong>A + C + D</strong> • فيصل: <strong>A + E + F</strong>. بدون بث عام وبدون تعليق."
+                  : "Tariq: <strong>A + B</strong> (E or F optional) • Nadia: <strong>A + C + D</strong> • Faisal: <strong>A + E + F</strong>. Broadcast OFF, Hold OFF."}</p>
+                <div class="text-[11px] font-bold text-[#40BDA9]">${isAr ? "المؤشرات: الوضوح 74 (+24) • الثقة 65 (+15) • الجاهزية 70 (+20)" : "Bars: Clarity 74 (+24) • Trust 65 (+15) • Readiness 70 (+20)"}</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4 border-t-4 border-t-[#FFBC3A] space-y-1.5">
+                <div class="font-black text-sm text-[#FFBC3A]">+1 ${isAr ? "نقطة (عام أو ناقص/مشوّش)" : "Point (Broadcast or Partial)"}</div>
+                <p class="text-[#EBF4FF]/90 leading-relaxed">${isAr
+                  ? "إما الضغط على <strong>Broadcast (بث للكل)</strong>، أو إرسال بطاقة واحدة على الأقل لكل قائد مع وجود نقص في بطاقة مطلوبة أو وجود بطاقة ضوضاء."
+                  : "Either <strong>Broadcast</strong> is ON (all 6 to all 3), OR every leader got ≥1 card but someone has a missing fact or noise."}</p>
+                <div class="text-[11px] font-bold text-[#FFBC3A]">${isAr ? "البث العام يعطي: الوضوح 65 (+15) • الثقة 56 (+6) • الجاهزية 66 (+16)" : "Broadcast gives: Clarity 65 (+15) • Trust 56 (+6) • Readiness 66 (+16)"}</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4 border-t-4 border-t-[#F26A44] space-y-1.5">
+                <div class="font-black text-sm text-[#F26A44]">0 ${isAr ? "نقاط (إغفال طرف)" : "Points (Omitted Leader)"}</div>
+                <p class="text-[#EBF4FF]/90 leading-relaxed">${isAr
+                  ? "عند إغفال <strong>قائد واحد على الأقل دون أي بطاقة</strong> (فارغ أو Hold)، يحصل الفريق على 0 نقاط حتى وإن كانت رسالتا القائدين الآخرين مكتملتين تماماً."
+                  : "If <strong>even 1 leader receives 0 cards</strong> (left empty or Hold), the team gets 0 points even if the other two are 100% perfect!"}</p>
+                <div class="text-[11px] font-bold text-[#F26A44]">${isAr ? "كل قائد متروك يخصم −8 ثقة و−4 وضوح و−8 جاهزية" : "Each omitted leader costs −8 Trust, −4 Clarity, −8 Readiness"}</div>
+              </div>
+            </div>
+
+            <!-- Live L1 Interactive Simulator -->
+            <div class="glass-card-strong rounded-3xl p-5 space-y-4 border-2" style="border-color:${col}66">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-black text-[#EBF4FF]">${isAr ? "محاكي المستوى الأول التفاعلي (وفق معادلات اللعبة الفعلية)" : "🧪 Interactive Level 1 Simulator (Exact Game Engine)"}</h3>
+                  <p class="text-xs text-[#EBF4FF]/70">${isAr ? "اختر البطاقات لكل قائد (بحد أقصى 3 بطاقات) وشاهد النتيجة والمؤشرات فوراً." : "Toggle up to 3 facts per leader and watch the exact score & story bars update live."}</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                  <button type="button" id="l1-preset-best" class="px-3 py-1.5 rounded-lg font-extrabold bg-[#40BDA9]/20 text-[#40BDA9] border border-[#40BDA9]/40 hover:bg-[#40BDA9]/30">${isAr ? "الإجابة النموذجية (+3)" : "Model Answer (+3)"}</button>
+                  <button type="button" id="l1-preset-bc" class="px-3 py-1.5 rounded-lg font-extrabold bg-[#FFBC3A]/20 text-[#FFBC3A] border border-[#FFBC3A]/40 hover:bg-[#FFBC3A]/30">${isAr ? "البث العام للجميع (+1)" : "Broadcast (+1)"}</button>
+                  <button type="button" id="l1-preset-omit" class="px-3 py-1.5 rounded-lg font-extrabold bg-[#F26A44]/20 text-[#F26A44] border border-[#F26A44]/40 hover:bg-[#F26A44]/30">${isAr ? "إغفال نادية (0)" : "Omit Nadia (0)"}</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#080828]/80 border border-[#EBF4FF]/15 cursor-pointer font-bold">
+                  <input type="checkbox" id="l1-bc-toggle" ${state.simL1.broadcast ? "checked" : ""} class="accent-[#FFBC3A] w-4 h-4" />
+                  <span>${isAr ? "تفعيل البث العام (Broadcast — إرسال الـ 6 بطاقات للجميع)" : "Enable Broadcast (send all 6 facts to everyone)"}</span>
+                </label>
+              </div>
+
+              <div class="grid md:grid-cols-3 gap-3">
+                ${leaders.map(ld => {
+                  const sel = state.simL1.sockets[ld.k] || [];
+                  const isHold = state.simL1.holds[ld.k];
+                  return `
+                    <div class="rounded-2xl bg-[#080828]/75 border border-[#EBF4FF]/15 p-3.5 space-y-2.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-black" style="color:${ld.color}">${ld.name}</span>
+                        <label class="inline-flex items-center gap-1 text-[11px] font-bold text-[#F26A44] cursor-pointer">
+                          <input type="checkbox" data-l1-hold="${ld.k}" ${isHold ? "checked" : ""} ${state.simL1.broadcast ? "disabled" : ""} class="accent-[#F26A44]" />
+                          <span>Hold</span>
+                        </label>
+                      </div>
+                      <div class="text-[10px] text-[#EBF4FF]/65">
+                        ${isAr ? `مطلوب: <strong class="text-[#40BDA9]">${ld.req}</strong> • ضوضاء: <strong class="text-[#F26A44]">${ld.noise}</strong>` : `Req: <strong class="text-[#40BDA9]">${ld.req}</strong> • Noise: <strong class="text-[#F26A44]">${ld.noise}</strong>`}
+                      </div>
+                      <div class="grid grid-cols-6 gap-1.5">
+                        ${["A","B","C","D","E","F"].map(card => {
+                          const on = state.simL1.broadcast || (!isHold && sel.includes(card));
+                          const isReq = L1_REQ[ld.k].includes(card);
+                          const isOpt = L1_OPT[ld.k].includes(card);
+                          const bg = on ? (isReq || isOpt ? "bg-[#40BDA9] text-[#080828]" : "bg-[#F26A44] text-white") : "bg-[#EBF4FF]/10 text-[#EBF4FF]/70 hover:bg-[#EBF4FF]/20";
+                          return `<button type="button" data-l1-card="${ld.k}:${card}" ${state.simL1.broadcast || isHold ? "disabled" : ""} class="py-1.5 rounded-lg text-xs font-black transition ${bg} disabled:opacity-50">${card}</button>`;
+                        }).join("")}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <!-- Live L1 Result Bar -->
+              <div class="rounded-2xl bg-[#080828]/90 border p-4 grid lg:grid-cols-12 gap-4 items-center" style="border-color:${col}55">
+                <div class="lg:col-span-5 space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-xl text-base font-black" style="background:${col}25;color:${col}">+${res.score} ${isAr ? "نقاط" : "pts"}</span>
+                    <span class="text-xs font-extrabold text-[#EBF4FF]/80">${res.outcome} → ${res.next}</span>
+                  </div>
+                  <ul class="text-xs text-[#EBF4FF]/85 space-y-1 list-disc list-inside">
+                    ${res.flags.map(fl => `<li>${isAr ? (flagAr[fl] || fl) : fl}</li>`).join("")}
+                  </ul>
+                </div>
+                <div class="lg:col-span-7 grid sm:grid-cols-3 gap-3 text-xs">
+                  ${[
+                    { lbl: t("clarityLbl"), val: res.bars.clarity, d: res.bars.clarity - 50, c: "#4D88E8" },
+                    { lbl: t("trustLbl"), val: res.bars.trust, d: res.bars.trust - 50, c: "#40BDA9" },
+                    { lbl: t("readinessLbl"), val: res.bars.readiness, d: res.bars.readiness - 50, c: "#FFBC3A" }
+                  ].map(m => `
+                    <div class="rounded-xl bg-[#EBF4FF]/5 p-2.5 space-y-1.5">
+                      <div class="flex justify-between font-bold">
+                        <span class="text-[#EBF4FF]/80">${m.lbl}</span>
+                        <span style="color:${deltaColor(m.d)}">${m.val} (${fmtDelta(m.d)})</span>
+                      </div>
+                      <div class="meter-track"><div class="meter-fill" style="width:${m.val}%;background:${m.c}"></div></div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Bind L1 Simulator Events
+        document.getElementById("l1-bc-toggle").addEventListener("change", (e) => {
+          state.simL1.broadcast = e.target.checked;
+          renderModelAnswerTab();
+        });
+        document.querySelectorAll("[data-l1-hold]").forEach(el => el.addEventListener("change", (e) => {
+          state.simL1.holds[el.getAttribute("data-l1-hold")] = e.target.checked;
+          renderModelAnswerTab();
+        }));
+        document.querySelectorAll("[data-l1-card]").forEach(btn => btn.addEventListener("click", () => {
+          const [w, c] = btn.getAttribute("data-l1-card").split(":");
+          const arr = state.simL1.sockets[w];
+          const idx = arr.indexOf(c);
+          if (idx >= 0) arr.splice(idx, 1);
+          else if (arr.length < 3) arr.push(c);
+          renderModelAnswerTab();
+        }));
+        document.getElementById("l1-preset-best").addEventListener("click", () => {
+          state.simL1 = { broadcast: false, holds: { tariq: false, nadia: false, faisal: false }, sockets: { tariq: ["A", "B"], nadia: ["A", "C", "D"], faisal: ["A", "E", "F"] } };
+          renderModelAnswerTab();
+        });
+        document.getElementById("l1-preset-bc").addEventListener("click", () => {
+          state.simL1.broadcast = true;
+          renderModelAnswerTab();
+        });
+        document.getElementById("l1-preset-omit").addEventListener("click", () => {
+          state.simL1 = { broadcast: false, holds: { tariq: false, nadia: true, faisal: false }, sockets: { tariq: ["A", "B"], nadia: [], faisal: ["A", "E", "F"] } };
+          renderModelAnswerTab();
+        });
+
+      } else if (state.maTab === "l2") {
+        const res = evalL2Exact(state.simL2);
+        const col = tierColor(res.score);
+        container.innerHTML = `
+          <div class="fade-in space-y-5">
+            <!-- 3 Switches Overview -->
+            <div class="grid lg:grid-cols-3 gap-4">
+              ${L2_SWITCHES.map(sw => `
+                <div class="glass-card rounded-3xl p-4 space-y-3">
+                  <h3 class="text-sm font-black text-[#FFBC3A]">${loc(sw.title)}</h3>
+                  <div class="space-y-2">
+                    ${sw.options.map(opt => {
+                      const isSel = state.simL2[sw.id] === opt.key;
+                      const badge = opt.status === "good" ? "✅" : opt.status === "warn" ? "⚠️" : "❌";
+                      const bc = opt.status === "good" ? "#40BDA9" : opt.status === "warn" ? "#FFBC3A" : "#F26A44";
+                      return `
+                        <button type="button" data-l2-pick="${sw.id}:${opt.key}" class="w-full text-start rounded-2xl p-3 border transition ${isSel ? "bg-[#EBF4FF]/12" : "bg-[#080828]/70 hover:bg-[#EBF4FF]/8"}" style="border-color:${isSel ? bc : "rgba(235,244,255,0.12)"}">
+                          <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
+                            <span style="color:${bc}">${badge} ${loc(opt.label)}</span>
+                            ${isSel ? `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-[#EBF4FF]/15 text-white">${isAr ? "مختار" : "Selected"}</span>` : ""}
+                          </div>
+                          <p class="text-[11px] font-semibold text-[#EBF4FF]/95 mt-1.5 px-2 py-1 rounded-lg bg-[#080828]/80 border border-[#EBF4FF]/10 leading-snug" dir="ltr">“${opt.enExact}”</p>
+                          <p class="text-[11px] text-[#EBF4FF]/75 mt-1 leading-relaxed">${loc(opt.desc)}</p>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            <!-- L2 Live Result -->
+            <div class="glass-card-strong rounded-3xl p-5 border-2 space-y-3" style="border-color:${col}66">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="px-3.5 py-1.5 rounded-xl text-lg font-black" style="background:${col}25;color:${col}">+${res.score} ${isAr ? "نقاط" : "pts"}</span>
+                  <div>
+                    <div class="text-sm font-black text-[#EBF4FF]">${isAr ? "نتيجة التوليفة المختارة في المستوى الثاني" : "Result of Your Selected Level 2 Combination"}</div>
+                    <div class="text-xs text-[#EBF4FF]/70">${state.simL2.scope} + ${state.simL2.crew} + ${state.simL2.shift}</div>
+                  </div>
+                </div>
+                <button type="button" id="l2-preset-best" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#40BDA9]/20 text-[#40BDA9] border border-[#40BDA9]/40 hover:bg-[#40BDA9]/30">${isAr ? "اختيار الإجابة النموذجية (+3)" : "Apply Model Answer (+3)"}</button>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                ${[
+                  { lbl: t("clarityLbl"), d: res.dc, c: "#4D88E8" },
+                  { lbl: t("trustLbl"), d: res.dt, c: "#40BDA9" },
+                  { lbl: t("readinessLbl"), d: res.dr, c: "#FFBC3A" }
+                ].map(m => `
+                  <div class="rounded-xl bg-[#080828]/80 border border-[#EBF4FF]/10 p-3 flex items-center justify-between">
+                    <span class="font-bold text-[#EBF4FF]/85">${m.lbl}</span>
+                    <span class="text-base font-black" style="color:${deltaColor(m.d)}">${fmtDelta(m.d)}</span>
+                  </div>
+                `).join("")}
+              </div>
+
+              ${res.extras.length ? `<div class="text-xs text-[#FFBC3A] font-bold">${isAr ? "⚠️ خصومات إضافية مطبّقة على المؤشرات: " : "⚠️ Extra bar penalties applied: "}${res.extras.join(" • ")}</div>` : ""}
+            </div>
+
+            <!-- L2 Rules Summary -->
+            <div class="grid md:grid-cols-3 gap-3 text-xs">
+              <div class="glass-card rounded-2xl p-4 border-t-4 border-t-[#40BDA9] space-y-1">
+                <div class="font-black text-[#40BDA9]">+3 ${isAr ? "(توليفة واحدة فقط)" : "(Only 1 Combination)"}</div>
+                <p class="text-[#EBF4FF]/85">${isAr ? "<strong>PHASED + REDIRECT + ROTATE</strong> — هي التوليفة الوحيدة التي تحمي الـ 3 قادة معاً وتزيد الـ 3 مؤشرات +15 لكل مؤشر." : "<strong>PHASED + REDIRECT + ROTATE</strong> — the only combo protecting all 3 priorities (+15 to all 3 bars)."}</p>
+              </div>
+              <div class="glass-card rounded-2xl p-4 border-t-4 border-t-[#FFBC3A] space-y-1">
+                <div class="font-black text-[#FFBC3A]">+1 ${isAr ? "(5 توليفات تسوية)" : "(5 Compromise Combos)"}</div>
+                <p class="text-[#EBF4FF]/85">${isAr ? "أي توليفة تبدأ بـ <strong>PHASED</strong> مع (REDIRECT أو WAIT) ولكن تحتوي على <strong>OVERTIME</strong> أو <strong>WAIVER</strong> أو <strong>WAIT</strong>." : "Any combo starting with <strong>PHASED</strong> + (REDIRECT or WAIT) that includes <strong>OVERTIME</strong>, <strong>WAIVER</strong>, or <strong>WAIT</strong>."}</p>
+              </div>
+              <div class="glass-card rounded-2xl p-4 border-t-4 border-t-[#F26A44] space-y-1">
+                <div class="font-black text-[#F26A44]">0 ${isAr ? "(21 توليفة خاطئة)" : "(21 Blocked Combos)"}</div>
+                <p class="text-[#EBF4FF]/85">${isAr ? "أي توليفة تحتوي على <strong>FREEZE</strong> أو <strong>FORCE</strong> أو <strong>CANCEL</strong> تحصل على 0 نقاط وتخصم (−8 وضوح، −10 ثقة، −10 جاهزية)." : "Any combo containing <strong>FREEZE</strong>, <strong>FORCE</strong>, or <strong>CANCEL</strong> scores 0 (−8 Clarity, −10 Trust, −10 Readiness)."}</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll("[data-l2-pick]").forEach(btn => btn.addEventListener("click", () => {
+          const [sw, key] = btn.getAttribute("data-l2-pick").split(":");
+          state.simL2[sw] = key;
+          renderModelAnswerTab();
+        }));
+        document.getElementById("l2-preset-best").addEventListener("click", () => {
+          state.simL2 = { scope: "PHASED", crew: "REDIRECT", shift: "ROTATE" };
+          renderModelAnswerTab();
+        });
+
+      } else {
+        const res = evalL3Exact(state.simL3);
+        const col = tierColor(res.score);
+        const dLabels = {
+          D1: { ar: "D1: اعتماد المجلس للموعد الجديد", en: "Council approval of the new opening time" },
+          D2: { ar: "D2: شهادة فحص السلامة الإنشائية", en: "Structural check certificate" },
+          D3: { ar: "D3: جاهزية الفرق وتسليمها", en: "Crews ready and handed over" }
+        };
+        const rWhy = {
+          D1: { ar: "لأن الفرق الميدانية (فيصل) لا تتحرك إلا بعد اعتماد موعد الافتتاح.", en: "The crews can only move on a confirmed opening window." },
+          D2: { ar: "لأن المجلس (طارق) لا يعتمد الافتتاح إلا بشهادة الفحص.", en: "The Council can only confirm the opening with the structural certificate." },
+          D3: { ar: "لأن التركيب الإنشائي (نادية) يحتاج استلام الفرق الجاهزة.", en: "The installation at the structure needs the crews handed over." }
+        };
+        const l3FlagAr = {
+          FULL_COMMITMENT: "التزام كامل! كل الخطوات الـ 5 صحيحة ← +3 نقاط وفتح المعبر بأمان.",
+          OWNER_MISSING: "يوجد مخرج بدون مالك واحد محدد (أو تم اختيار Shared — وهذا مرفوض ويعطي 0!).",
+          OWNER_WRONG: "تم تعيين مالك غير مختص لأحد المخرجات (الصحيح: D1 طارق، D2 نادية، D3 فيصل).",
+          RECEIVER_WRONG: "تم إرسال مخرج لمستلم خاطئ (الصحيح: D1←فيصل، D2←طارق، D3←نادية).",
+          GATE_MISSING: "لم يتم وضع الشروط الثلاثة (A و B و C) بدون تكرار.",
+          GATE_ORDER: "خطأ ترتيب الشروط: يجب أن يكون التركيب (C) في الخانة الثالثة أخيراً بعد A و B!",
+          WINDOW_EARLY: "الموعد المختار قبل الجاهزية الفعلية (−6 ساعات) ← قفل الأمان يمنع التشغيل (0 نقاط).",
+          ACK_MISSING: "تم اختيار إرسال إشعار بدون تأكيد استلام (NOACK) ← يتوقف التنفيذ (0 نقاط).",
+          WINDOW_DEFER: "الموعد المؤجّل (+6 ساعات) صالح لكنه أضاف انتظاراً غير ضروري (+1 نقطة).",
+          DAILY_REVIEW_WAIT: "الانتظار حتى المراجعة اليومية 18:00 أضاف تأخيراً (+1 نقطة)."
+        };
+
+        container.innerHTML = `
+          <div class="fade-in space-y-5">
+            <!-- 5 Steps Interactive Model Answer -->
+            <div class="grid lg:grid-cols-2 gap-4">
+              <!-- Step 1: Owners -->
+              <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                <div class="text-sm font-black text-[#40BDA9]">${isAr ? "الخطوة 1: المُلّاك (Owners) — مالك واحد لكل مخرج" : "Step 1: Accountable Owners (Never 'Shared')"}</div>
+                <p class="text-[11px] text-[#EBF4FF]/70">${isAr ? "اختيار «مشترك / Shared» لأي مخرج يعطي 0 نقاط فوراً!" : "Choosing 'Shared' for any deliverable immediately scores 0!"}</p>
+                ${["D1","D2","D3"].map(k => `
+                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#080828]/70 p-2.5 text-xs">
+                    <div>
+                      <div class="font-bold text-[#EBF4FF]">${dLabels[k].ar}</div>
+                      <div class="text-[11px] text-[#EBF4FF]/70" dir="ltr">“${dLabels[k].en}”</div>
+                    </div>
+                    <select data-l3-owner="${k}" class="rounded-lg bg-[#131545] border border-[#EBF4FF]/20 px-2.5 py-1 font-extrabold text-[#EBF4FF]">
+                      <option value="TARIQ" ${state.simL3.owners[k]==="TARIQ"?"selected":""}>طارق — Tariq ${k==="D1"?"✅":""}</option>
+                      <option value="NADIA" ${state.simL3.owners[k]==="NADIA"?"selected":""}>نادية — Nadia ${k==="D2"?"✅":""}</option>
+                      <option value="FAISAL" ${state.simL3.owners[k]==="FAISAL"?"selected":""}>فيصل — Faisal ${k==="D3"?"✅":""}</option>
+                      <option value="SHARED" ${state.simL3.owners[k]==="SHARED"?"selected":""}>مشترك — Shared ❌</option>
+                    </select>
+                  </div>
+                `).join("")}
+              </div>
+
+              <!-- Step 2: Receivers -->
+              <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                <div class="text-sm font-black text-[#4D88E8]">${isAr ? "الخطوة 2: المستلمون (Receivers) — من ينتظر هذا المخرج؟" : "Step 2: Receivers (Who Needs Each Output?)"}</div>
+                ${["D1","D2","D3"].map(k => `
+                  <div class="rounded-xl bg-[#080828]/70 p-2.5 space-y-1 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div class="font-bold text-[#EBF4FF]">${dLabels[k].ar}</div>
+                        <div class="text-[11px] text-[#EBF4FF]/70" dir="ltr">“${dLabels[k].en}”</div>
+                      </div>
+                      <select data-l3-recv="${k}" class="rounded-lg bg-[#131545] border border-[#EBF4FF]/20 px-2.5 py-1 font-extrabold text-[#EBF4FF]">
+                        <option value="FAISAL" ${state.simL3.receivers[k]==="FAISAL"?"selected":""}>فيصل — Faisal (crews) ${k==="D1"?"✅":""}</option>
+                        <option value="TARIQ" ${state.simL3.receivers[k]==="TARIQ"?"selected":""}>طارق — Tariq (Council) ${k==="D2"?"✅":""}</option>
+                        <option value="NADIA" ${state.simL3.receivers[k]==="NADIA"?"selected":""}>نادية — Nadia (structure) ${k==="D3"?"✅":""}</option>
+                      </select>
+                    </div>
+                    <div class="text-[11px] text-[#40BDA9]">${rWhy[k].ar} <span class="text-[#EBF4FF]/60" dir="ltr">(${rWhy[k].en})</span></div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <!-- Step 3: Gates Order -->
+              <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                <div class="text-sm font-black text-[#FFBC3A]">${isAr ? "الخطوة 3: ترتيب شروط الجاهزية (Conditions)" : "Step 3: Readiness Conditions Order"}</div>
+                <div class="rounded-xl bg-[#080828]/70 border border-[#EBF4FF]/10 p-2.5 space-y-1 text-[11px] text-[#EBF4FF]/90">
+                  <div><strong class="text-[#40BDA9]">A:</strong> جاهزية الفرق وتسليم الفحص المسبق — <span class="text-[#EBF4FF]/70" dir="ltr">“Crew readiness and pre-check handover”</span></div>
+                  <div><strong class="text-[#4D88E8]">B:</strong> شهادة فحص السلامة الإلزامية — <span class="text-[#EBF4FF]/70" dir="ltr">“Mandatory proof certificate”</span></div>
+                  <div><strong class="text-[#FFBC3A]">C:</strong> التركيب الموثّق لمدة 24 ساعة (أخيراً دائماً!) — <span class="text-[#EBF4FF]/70" dir="ltr">“Verified 24-hour installation”</span></div>
+                </div>
+                <p class="text-[11px] text-[#EBF4FF]/75">${isAr ? "A و B يعملان بالتوازي، لذا <strong>A←B←C</strong> أو <strong>B←A←C</strong> كلاهما صحيح ✅. المهم أن <strong>C يكون في الخانة الثالثة أخيراً!</strong>" : "A & B run in parallel, so <strong>A→B→C</strong> or <strong>B→A→C</strong> are both right ✅. <strong>C MUST be 3rd!</strong>"}</p>
+                <div class="flex flex-wrap gap-2 text-xs">
+                  ${[
+                    { v: "A,B,C", lbl: "A → B → C ✅" },
+                    { v: "B,A,C", lbl: "B → A → C ✅" },
+                    { v: "A,C,B", lbl: "A → C → B ❌" }
+                  ].map(o => {
+                    const on = state.simL3.gates.join(",") === o.v;
+                    return `<button type="button" data-l3-gates="${o.v}" class="px-3 py-2 rounded-xl font-extrabold border ${on ? "bg-[#FFBC3A] text-[#080828] border-[#FFBC3A]" : "bg-[#080828]/70 text-[#EBF4FF] border-[#EBF4FF]/15"}">${o.lbl}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+
+              <!-- Step 4 & 5: Window + Sync -->
+              <div class="glass-card rounded-2xl p-4 space-y-3">
+                <div class="space-y-1.5">
+                  <div class="text-sm font-black text-[#FFBC3A]">${isAr ? "الخطوة 4: موعد بدء التركيب (Start time)" : "Step 4: Start time"}</div>
+                  <div class="grid grid-cols-3 gap-2 text-xs">
+                    ${[
+                      { k: "EARLY", ar: "مبكر (−6 س) ❌", en: "Early (−6h)" },
+                      { k: "EARLIEST", ar: "أول موعد مؤهل ✅", en: "Earliest eligible" },
+                      { k: "DEFER", ar: "مؤجل (+6 س) ⚠️", en: "Deferred (+6h)" }
+                    ].map(w => `<button type="button" data-l3-win="${w.k}" class="px-2 py-2 rounded-xl font-extrabold border flex flex-col items-center gap-0.5 ${state.simL3.window===w.k ? "bg-[#40BDA9] text-[#080828] border-[#40BDA9]" : "bg-[#080828]/70 text-[#EBF4FF] border-[#EBF4FF]/15"}"><span>${w.ar}</span><span class="text-[10px] opacity-80" dir="ltr">${w.en}</span></button>`).join("")}
+                  </div>
+                </div>
+                <div class="space-y-1.5 pt-2 border-t border-[#EBF4FF]/10">
+                  <div class="text-sm font-black text-[#40BDA9]">${isAr ? "الخطوة 5: آلية التسليم والتأكيد (Handover)" : "Step 5: Handover"}</div>
+                  <div class="grid sm:grid-cols-2 gap-2 text-xs">
+                    ${[
+                      { k: "BELL12", ar: "جرس الإشارة + تأكيد المستلم ✅ (+3)", en: "Ring the signal bell when it is ready; the receiver confirms" },
+                      { k: "EMAIL", ar: "إشعار مكتوب + تأكيد المستلم ✅ (+3)", en: "Send a written handover notice when it is ready; the receiver confirms" },
+                      { k: "LATE", ar: "المراجعة اليومية 18:00 + تأكيد ⚠️ (+1)", en: "Report it at the next daily review (18:00); the receiver confirms" },
+                      { k: "NOACK", ar: "إشعار بدون تأكيد استلام ❌ (0)", en: "Send a notice when it is ready; no confirmation needed" }
+                    ].map(s => `<button type="button" data-l3-sync="${s.k}" class="px-2.5 py-2 rounded-xl font-bold border text-start space-y-1 ${state.simL3.sync===s.k ? "bg-[#4D88E8] text-white border-[#4D88E8]" : "bg-[#080828]/70 text-[#EBF4FF] border-[#EBF4FF]/15"}"><div class="font-extrabold">${s.ar}</div><div class="text-[10px] opacity-85 leading-snug" dir="ltr">“${s.en}”</div></button>`).join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live L3 Result -->
+            <div class="glass-card-strong rounded-3xl p-5 border-2 space-y-3" style="border-color:${col}66">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="px-3.5 py-1.5 rounded-xl text-lg font-black" style="background:${col}25;color:${col}">+${res.score} ${isAr ? "نقاط" : "pts"}</span>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${res.held ? "bg-[#F26A44]/20 text-[#F26A44]" : "bg-[#40BDA9]/20 text-[#40BDA9]"}">${res.held ? t("heldStatus") : t("verifiedStatus")}</span>
+                </div>
+                <button type="button" id="l3-preset-best" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#40BDA9]/20 text-[#40BDA9] border border-[#40BDA9]/40 hover:bg-[#40BDA9]/30">${isAr ? "اختيار الإجابة النموذجية (+3)" : "Apply Model Answer (+3)"}</button>
+              </div>
+              <ul class="text-xs text-[#EBF4FF]/90 space-y-1 list-disc list-inside">
+                ${res.flags.map(fl => `<li>${isAr ? (l3FlagAr[fl] || fl) : fl}</li>`).join("")}
+              </ul>
+              <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                ${[
+                  { lbl: t("clarityLbl"), d: res.dc },
+                  { lbl: t("trustLbl"), d: res.dt },
+                  { lbl: t("readinessLbl"), d: res.dr }
+                ].map(m => `
+                  <div class="rounded-xl bg-[#080828]/80 border border-[#EBF4FF]/10 p-3 flex items-center justify-between">
+                    <span class="font-bold text-[#EBF4FF]/85">${m.lbl}</span>
+                    <span class="text-base font-black" style="color:${deltaColor(m.d)}">${fmtDelta(m.d)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll("[data-l3-owner]").forEach(s => s.addEventListener("change", () => {
+          state.simL3.owners[s.getAttribute("data-l3-owner")] = s.value;
+          renderModelAnswerTab();
+        }));
+        document.querySelectorAll("[data-l3-recv]").forEach(s => s.addEventListener("change", () => {
+          state.simL3.receivers[s.getAttribute("data-l3-recv")] = s.value;
+          renderModelAnswerTab();
+        }));
+        document.querySelectorAll("[data-l3-gates]").forEach(b => b.addEventListener("click", () => {
+          state.simL3.gates = b.getAttribute("data-l3-gates").split(",");
+          renderModelAnswerTab();
+        }));
+        document.querySelectorAll("[data-l3-win]").forEach(b => b.addEventListener("click", () => {
+          state.simL3.window = b.getAttribute("data-l3-win");
+          renderModelAnswerTab();
+        }));
+        document.querySelectorAll("[data-l3-sync]").forEach(b => b.addEventListener("click", () => {
+          state.simL3.sync = b.getAttribute("data-l3-sync");
+          renderModelAnswerTab();
+        }));
+        document.getElementById("l3-preset-best").addEventListener("click", () => {
+          state.simL3 = { owners: { D1: "TARIQ", D2: "NADIA", D3: "FAISAL" }, receivers: { D1: "FAISAL", D2: "TARIQ", D3: "NADIA" }, gates: ["A", "B", "C"], window: "EARLIEST", sync: "BELL12" };
+          renderModelAnswerTab();
+        });
+      }
+    }
+
+    // =========================================================================
+    // RENDER METRICS SECTION (CLARITY, TRUST, CROSSING READINESS)
+    // =========================================================================
+    function renderMetricsSection() {
+      const isAr = state.lang === "ar";
+      const cards = [
+        {
+          color: "#4D88E8", icon: "🔍",
+          title: isAr ? "1. الوضوح (Clarity)" : "1. Clarity",
+          what: isAr ? "يقيس مدى فهم القادة الثلاثة للصورة الصحيحة والمطلوب منهم بدقة." : "Measures how clearly the 3 leaders understand the facts and their required action.",
+          up: isAr
+            ? "<li><strong>L1:</strong> +8 لكل قائد وصله كل ما يحتاجه (حتى +24 عند اكتمال الثلاثة).</li><li><strong>L2:</strong> +15 مع الاتفاق المتوازن (+3)، أو +5 مع التسوية (+1).</li><li><strong>L3:</strong> +15 مع الالتزام الكامل (+3)، أو +5 مع الانتظار الإضافي (+1).</li>"
+            : "<li><strong>L1:</strong> +8 per leader who gets all required facts (up to +24).</li><li><strong>L2:</strong> +15 for balanced plan (+3), or +5 for compromise (+1).</li><li><strong>L3:</strong> +15 for full commitment (+3), or +5 with extra wait (+1).</li>",
+          down: isAr
+            ? "<li><strong>L1:</strong> −4 لكل قائد ينقصه حقيقة أساسية، و<strong>−3 لكل قائد وصلته بطاقة ضوضاء</strong> (مثل البث العام).</li><li><strong>L2:</strong> −8 عند اختيار FREEZE أو FORCE أو CANCEL (درجة 0).</li><li><strong>L3:</strong> −15 عند أي فجوة تمنع الإطلاق (درجة 0).</li>"
+            : "<li><strong>L1:</strong> −4 per incomplete leader, plus <strong>−3 per leader who got noise</strong> (e.g., Broadcast).</li><li><strong>L2:</strong> −8 on FREEZE, FORCE, or CANCEL (score 0).</li><li><strong>L3:</strong> −15 on any critical handover gap (score 0).</li>"
+        },
+        {
+          color: "#40BDA9", icon: "🤝",
+          title: isAr ? "2. الثقة (Trust)" : "2. Trust",
+          what: isAr ? "يقيس شعور القادة بأنهم غير مُهمَلين، وأن الخطة عادلة ولا تحمّل طرفاً واحداً العبء." : "Measures whether leaders feel included, respected, and treated fairly without unfair burden.",
+          up: isAr
+            ? "<li><strong>L1:</strong> +5 لكل قائد وصله تحديث (حتى +15 إذا تواصلت مع الثلاثة).</li><li><strong>L2:</strong> +15 مع الاتفاق المتوازن (+3).</li><li><strong>L3:</strong> +15 مع الالتزام الكامل (+3)، أو +3 مع الانتظار (+1).</li>"
+            : "<li><strong>L1:</strong> +5 per leader who received an update (up to +15).</li><li><strong>L2:</strong> +15 for balanced plan (+3).</li><li><strong>L3:</strong> +15 for full commitment (+3), or +3 with delay (+1).</li>",
+          down: isAr
+            ? "<li><strong>L1:</strong> <strong>−8 لكل قائد تم تجاهله</strong> (فارغ أو Hold)، و−3 لكل قائد وصله تشويش/ضوضاء.</li><li><strong>L2:</strong> −10 عند درجة 0، وخصم إضافي <strong>−4 عند WAIVER</strong> و<strong>−4 عند WAIT</strong>!</li><li><strong>L3:</strong> −15 عند فشل التسليم (درجة 0).</li>"
+            : "<li><strong>L1:</strong> <strong>−8 per omitted leader</strong> (empty/Hold), plus −3 per leader with noise.</li><li><strong>L2:</strong> −10 on score 0, plus extra <strong>−4 for WAIVER</strong> and <strong>−4 for WAIT</strong>!</li><li><strong>L3:</strong> −15 when handover is held (score 0).</li>"
+        },
+        {
+          color: "#FFBC3A", icon: "🌉",
+          title: isAr ? "3. جاهزية العبور (Crossing Readiness)" : "3. Crossing Readiness",
+          what: isAr ? "يقيس الجاهزية العملية على الأرض: هل بدأ فحص الـ 48 ساعة؟ وهل الفرق في المكان الصحيح؟" : "Measures operational readiness: did the 48h check start, and are crews working on ready gates?",
+          up: isAr
+            ? "<li><strong>L1:</strong> +8 إذا وصل نادية C+D (يبدأ الفحص)، +8 إذا وصل فيصل E+F (الفرق تعمل بـ 1–4)، +4 إذا وصل طارق A+B بدون ضوضاء (حتى +20).</li><li><strong>L2:</strong> +15 مع الاتفاق المتوازن (+3)، أو +3 كأساس مع (+1).</li><li><strong>L3:</strong> +15 مع الالتزام الكامل (+3)، أو +4 مع الانتظار (+1).</li>"
+            : "<li><strong>L1:</strong> +8 if Nadia gets C+D (proof starts), +8 if Faisal gets E+F (crews at 1–4), +4 if Tariq gets A+B cleanly (up to +20).</li><li><strong>L2:</strong> +15 for balanced (+3), or +3 base for (+1).</li><li><strong>L3:</strong> +15 for full commitment (+3), or +4 with delay (+1).</li>",
+          down: isAr
+            ? "<li><strong>L1:</strong> −8 إذا لم يبدأ فحص نادية، −8 إذا تحركت فرق فيصل نحو 5–6 (بدون F).</li><li><strong>L2:</strong> −10 عند درجة 0، وخصم إضافي <strong>−5 عند OVERTIME</strong> و<strong>−4 عند WAIT</strong>!</li><li><strong>L3:</strong> −15 عند بقاء المعبر معلّقاً (درجة 0).</li>"
+            : "<li><strong>L1:</strong> −8 if Nadia's check stays paused, −8 if Faisal's crews move toward 5–6 (missing F).</li><li><strong>L2:</strong> −10 on score 0, plus extra <strong>−5 for OVERTIME</strong> and <strong>−4 for WAIT</strong>!</li><li><strong>L3:</strong> −15 when crossing stays held (score 0).</li>"
+        }
+      ];
+
+      document.getElementById("metrics-cards-grid").innerHTML = cards.map(c => `
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg bg-[#4D88E8]/12 border border-[#EBF4FF]/10">${c.icon}</span>
+            <h3 class="text-base font-black text-[#EBF4FF]">${c.title}</h3>
+          </div>
+          <p class="text-xs text-[#EBF4FF]/75 leading-relaxed">${c.what}</p>
+          <div class="rounded-2xl bg-[#080828]/70 border border-[#EBF4FF]/10 border-s-2 border-s-[#40BDA9] p-3 space-y-1 text-xs">
+            <div class="font-extrabold text-[#40BDA9]">${isAr ? "▲ متى يزداد ولماذا؟" : "▲ When & why it INCREASES:"}</div>
+            <ul class="list-disc list-inside space-y-1 text-[#EBF4FF]/85 leading-relaxed">${c.up}</ul>
+          </div>
+          <div class="rounded-2xl bg-[#080828]/70 border border-[#EBF4FF]/10 border-s-2 border-s-[#F26A44] p-3 space-y-1 text-xs">
+            <div class="font-extrabold text-[#F26A44]">${isAr ? "▼ متى ينخفض ولماذا؟" : "▼ When & why it DECREASES:"}</div>
+            <ul class="list-disc list-inside space-y-1 text-[#EBF4FF]/85 leading-relaxed">${c.down}</ul>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("metrics-table-wrap").innerHTML = `
+        <table class="w-full text-xs text-start border-collapse min-w-[640px]">
+          <thead>
+            <tr class="border-b border-[#EBF4FF]/15 text-[#FFBC3A]">
+              <th class="py-2.5 px-3 text-start">${isAr ? "المستوى / الحالة" : "Level / Outcome"}</th>
+              <th class="py-2.5 px-3 text-start">${t("clarityLbl")}</th>
+              <th class="py-2.5 px-3 text-start">${t("trustLbl")}</th>
+              <th class="py-2.5 px-3 text-start">${t("readinessLbl")}</th>
+              <th class="py-2.5 px-3 text-start">${isAr ? "مثال المسار الذهبي (9/9)" : "Golden Path (9/9)"}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#EBF4FF]/10 text-[#EBF4FF]/90">
+            <tr>
+              <td class="py-2.5 px-3 font-bold">${isAr ? "بداية اللعبة" : "Game Start"}</td>
+              <td class="py-2.5 px-3">50</td><td class="py-2.5 px-3">50</td><td class="py-2.5 px-3">50</td>
+              <td class="py-2.5 px-3 font-bold text-[#EBF4FF]/70">50 / 50 / 50</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-[#40BDA9]">L1 (+3) ${isAr ? "مخصص بالكامل" : "Tailored"}</td>
+              <td class="py-2.5 px-3 text-[#40BDA9] font-bold">+24</td>
+              <td class="py-2.5 px-3 text-[#40BDA9] font-bold">+15</td>
+              <td class="py-2.5 px-3 text-[#40BDA9] font-bold">+20</td>
+              <td class="py-2.5 px-3 font-black text-[#40BDA9]">74 / 65 / 70</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-[#FFBC3A]">L1 (+1) ${isAr ? "بث عام للكل" : "Broadcast"}</td>
+              <td class="py-2.5 px-3">+15 (+24 −9)</td>
+              <td class="py-2.5 px-3">+6 (+15 −9)</td>
+              <td class="py-2.5 px-3">+16 (+8 +8 +0)</td>
+              <td class="py-2.5 px-3 text-[#EBF4FF]/65">65 / 56 / 66</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-[#40BDA9]">L2 (+3) ${isAr ? "متوازن" : "Balanced"}</td>
+              <td class="py-2.5 px-3 text-[#40BDA9] font-bold">+15</td>
+              <td class="py-2.5 px-3 text-[#40BDA9] font-bold">+15</td>
+              <td class="py-2.5 px-3 text-[#40BDA9] font-bold">+15</td>
+              <td class="py-2.5 px-3 font-black text-[#40BDA9]">89 / 80 / 85</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-[#FFBC3A]">L2 (+1) ${isAr ? "تسوية" : "Compromise"}</td>
+              <td class="py-2.5 px-3">+5</td>
+              <td class="py-2.5 px-3">0 ${isAr ? "(−4 مع WAIT أو WAIVER)" : "(−4 if WAIT/WAIVER)"}</td>
+              <td class="py-2.5 px-3">+3 ${isAr ? "(−5 OVERTIME • −4 WAIT)" : "(−5 OVERTIME • −4 WAIT)"}</td>
+              <td class="py-2.5 px-3 text-[#EBF4FF]/65">—</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-[#F26A44]">L2 (0) ${isAr ? "تجميد/فرض/إلغاء" : "Freeze/Force/Cancel"}</td>
+              <td class="py-2.5 px-3 text-[#F26A44] font-bold">−8</td>
+              <td class="py-2.5 px-3 text-[#F26A44] font-bold">−10 ${isAr ? "(−4 إضافية مع WAIT/WAIVER)" : "(−4 extra if WAIT/WAIVER)"}</td>
+              <td class="py-2.5 px-3 text-[#F26A44] font-bold">−10 ${isAr ? "(−5 مع OVERTIME)" : "(−5 if OVERTIME)"}</td>
+              <td class="py-2.5 px-3 text-[#EBF4FF]/65">—</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-[#40BDA9]">L3 (+3) ${isAr ? "التزام كامل" : "Full Commitment"}</td>
+              <td class="py-2.5 px-3 text-[#40BDA9] font-bold">+15</td>
+              <td class="py-2.5 px-3 text-[#40BDA9] font-bold">+15</td>
+              <td class="py-2.5 px-3 text-[#40BDA9] font-bold">+15</td>
+              <td class="py-2.5 px-3 font-black text-[#40BDA9]">100 / 95 / 100 🏆</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-[#FFBC3A]">L3 (+1) ${isAr ? "اكتمال بانتظار" : "With Wait"}</td>
+              <td class="py-2.5 px-3">+5</td><td class="py-2.5 px-3">+3</td><td class="py-2.5 px-3">+4</td>
+              <td class="py-2.5 px-3 text-[#EBF4FF]/65">—</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-[#F26A44]">L3 (0) ${isAr ? "معلّق بأمان" : "Held Safely"}</td>
+              <td class="py-2.5 px-3 text-[#F26A44] font-bold">−15</td>
+              <td class="py-2.5 px-3 text-[#F26A44] font-bold">−15</td>
+              <td class="py-2.5 px-3 text-[#F26A44] font-bold">−15</td>
+              <td class="py-2.5 px-3 text-[#EBF4FF]/65">—</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER CLEAR SYMBOL LEGEND FOR THE DECISION TREE
+    // =========================================================================
+    function renderSymbolLegend() {
+      const isAr = state.lang === "ar";
+      document.getElementById("symbol-legend-box").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm font-black text-[#EBF4FF]">${isAr ? "دليل الحروف والرموز (A • B • C • D • E • F)" : "Complete Letter & Symbol Guide (A • B • C • D • E • F)"}</div>
+          <span class="text-[11px] font-bold text-[#4D88E8]">${isAr ? "مرّر المؤشر فوق أي بطاقة في الشجرة لتكبيرها وقراءتها بوضوح" : "Hover over any tree card to zoom in and read clearly"}</span>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="rounded-xl bg-[#080828]/75 p-3 border border-[#EBF4FF]/10 space-y-1.5">
+            <div class="font-black text-[#FFBC3A]" dir="ltr">A / B / C في الشجرة</div>
+            <p class="text-[11px] text-[#EBF4FF]/80 leading-relaxed">${isAr
+              ? "حروف <strong>A و B و C</strong> في رموز التفرّعات (مثل L1-C أو L2-3C) هي <strong>أرقام تعريفية للتفرّع وليست تقديرات</strong>:<br>• <strong>L1-C</strong> = +3 (الأقوى)<br>• <strong>L1-A</strong> = +1 (عام/جزئي)<br>• <strong>L1-B</strong> = 0 (إغفال طرف)<br>وفي L2 وL3 يتبدّل الحرف حسب الموقف؛ اعتمد دائماً على <strong>الدرجة (+3 / +1 / 0)</strong>."
+              : "Letters <strong>A, B, C</strong> in branch IDs (e.g., L1-C, L2-3C) are <strong>branch identifiers — NOT grades</strong>:<br>• <strong>L1-C</strong> = +3 (Best)<br>• <strong>L1-A</strong> = +1 (Partial)<br>• <strong>L1-B</strong> = 0 (Omitted)<br>In L2 & L3, letters vary per node; always read the <strong>score (+3 / +1 / 0)</strong>."}</p>
+          </div>
+          <div class="rounded-xl bg-[#080828]/75 p-3 border border-[#EBF4FF]/10 space-y-1.5">
+            <div class="font-black text-[#40BDA9]" dir="ltr">A – F (بطاقات L1)</div>
+            <p class="text-[11px] text-[#EBF4FF]/80 leading-relaxed">${isAr
+              ? "<strong>A:</strong> استمرار 1–4 وإغلاق 5–6 (للثلاثة)<br><strong>B:</strong> الموعد الجديد Day 4, 19:00 (لطارق)<br><strong>C:</strong> فحص 48 ساعة متصلة (لنادية)<br><strong>D:</strong> تصريح البدء للبنائين (لنادية)<br><strong>E:</strong> فتح الاستقبال Day 2, 06:00 (لفيصل)<br><strong>F:</strong> حظر دخول 5–6 (لفيصل)"
+              : "<strong>A:</strong> 1–4 continue, 5–6 closed (All 3)<br><strong>B:</strong> Realistic Day 4, 19:00 (Tariq)<br><strong>C:</strong> 48-hour check (Nadia)<br><strong>D:</strong> Permission to begin (Nadia)<br><strong>E:</strong> Receiving open Day 2, 06:00 (Faisal)<br><strong>F:</strong> No crews into 5–6 (Faisal)"}</p>
+          </div>
+          <div class="rounded-xl bg-[#080828]/75 p-3 border border-[#EBF4FF]/10 space-y-1.5">
+            <div class="font-black text-[#4D88E8]" dir="ltr">A • B • C (شروط L3)</div>
+            <p class="text-[11px] text-[#EBF4FF]/80 leading-relaxed">${isAr
+              ? "<strong>A:</strong> جاهزية الفرق (<span dir='ltr'>Crew readiness</span>)<br><strong>B:</strong> شهادة الفحص (<span dir='ltr'>Proof certificate</span>)<br><strong>C:</strong> التركيب 24 ساعة (<span dir='ltr'>24h installation</span>)<br>القاعدة: A و B بالتوازي، ثم <strong>C أخيراً</strong>."
+              : "<strong>A:</strong> Crew readiness & handover<br><strong>B:</strong> Mandatory proof certificate<br><strong>C:</strong> Verified 24-hour installation<br>Rule: A & B run in parallel; <strong>C MUST be 3rd</strong>."}</p>
+          </div>
+          <div class="rounded-xl bg-[#080828]/75 p-3 border border-[#EBF4FF]/10 space-y-1.5">
+            <div class="font-black text-[#EBF4FF]" dir="ltr">L1–L3 • E01–E27 • ✓ ⏸ 🌉</div>
+            <p class="text-[11px] text-[#EBF4FF]/80 leading-relaxed">${isAr
+              ? "<strong>L</strong> = المستوى ورقم الموقف (مثلاً L2-3).<br><strong>E01–E27</strong> = النهايات الـ 27 (و<strong>E27</strong> هي 9/9).<br><strong>✓</strong> = المعبر فُتح بأمان.<br><strong>⏸</strong> = الإطلاق معلّق لوجود فجوة في L3.<br><strong>🌉</strong> = الجسور الرسمية (0–3)."
+              : "<strong>L</strong> = Level & node number (e.g., L2-3).<br><strong>E01–E27</strong> = The 27 endings (<strong>E27</strong> = 9/9).<br><strong>✓</strong> = Crossing verified open.<br><strong>⏸</strong> = Held safely (L3 gap).<br><strong>🌉</strong> = Official Bridges (0–3)."}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TREE & EXISTING NAVIGATION FUNCTIONS
+    // =========================================================================
+    function getActivePath() {
+      const l1 = GAME_DATA.nodes.L1;
+      const c1 = l1.choices[state.selectedL1Index];
+      const l2 = GAME_DATA.nodes[c1.nextNode];
+      const c2 = l2.choices[state.selectedL2Index];
+      const l3 = GAME_DATA.nodes[c2.nextNode];
+      const end = GAME_DATA.endings[l3.endings[state.selectedL3Index]];
+      return { l1, c1, l2, c2, l3, end };
+    }
+
+    function findEndingPathIndices(endingId) {
+      const l1Choices = GAME_DATA.nodes.L1.choices;
+      for (let i = 0; i < l1Choices.length; i++) {
+        const l2Choices = GAME_DATA.nodes[l1Choices[i].nextNode].choices;
+        for (let j = 0; j < l2Choices.length; j++) {
+          const l3Ends = GAME_DATA.nodes[l2Choices[j].nextNode].endings;
+          const k = l3Ends.indexOf(endingId);
+          if (k !== -1) return [i, j, k];
+        }
+      }
+      return [0, 0, 0];
+    }
+
+    function selectByScores(s1, s2, s3) {
+      const l1Choices = GAME_DATA.nodes.L1.choices;
+      const i = Math.max(0, l1Choices.findIndex(c => c.score === s1));
+      const l2Choices = GAME_DATA.nodes[l1Choices[i].nextNode].choices;
+      const j = Math.max(0, l2Choices.findIndex(c => c.score === s2));
+      const l3Ends = GAME_DATA.nodes[l2Choices[j].nextNode].endings;
+      const k = Math.max(0, l3Ends.findIndex(eid => GAME_DATA.endings[eid].l3 === s3));
+      state.selectedL1Index = i;
+      state.selectedL2Index = j;
+      state.selectedL3Index = k;
+      renderDynamic();
+    }
+
+    function applyZoom(val) {
+      const clamped = Math.max(0.28, Math.min(1.25, val));
+      state.zoom = clamped;
+      const wrap = document.getElementById("tree-scale-wrapper");
+      wrap.style.transform = `scale(${clamped})`;
+      wrap.style.width = `${2970 * clamped}px`;
+      wrap.style.height = `${820 * clamped}px`;
+      document.getElementById("zoom-pct").textContent = `${Math.round(clamped * 100)}%`;
+    }
+
+    function fitTreeToViewport() {
+      const vp = document.getElementById("tree-viewport");
+      if (!vp) return;
+      applyZoom(Math.max(320, vp.clientWidth - 28) / 2970);
+    }
+
+    function renderStaticI18n() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (key === "heroTitle" || key === "treeHeading" || key === "metImportantNote") el.innerHTML = t(key);
+        else el.textContent = t(key);
+      });
+      document.getElementById("lang-toggle-label").textContent = t("langBtn");
+      document.getElementById("opening-story").textContent = loc(GAME_DATA.opening);
+      document.getElementById("matrix-search").placeholder = t("searchPlaceholder");
+    }
+
+    function renderOverviewCards() {
+      document.getElementById("skills-grid").innerHTML = GAME_DATA.skills.map(sk => `
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-block mb-2 bg-[#4D88E8]/15 text-[#4D88E8]">Level ${sk.level}</span>
+            <h3 class="text-base font-extrabold text-[#EBF4FF]">${loc(sk.title)}</h3>
+            <p class="text-xs text-[#EBF4FF]/75 mt-1.5 leading-relaxed">${loc(sk.desc)}</p>
+          </div>
+          <div class="rounded-xl bg-[#080828]/65 border border-[#EBF4FF]/8 px-3 py-2 text-[11px] font-bold text-[#EBF4FF]/85">
+            ${loc(sk.mechanic)}
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("chars-grid").innerHTML = GAME_DATA.characters.map(ch => `
+        <div class="glass-card rounded-2xl p-5 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 bg-[#4D88E8]/12 border border-[#EBF4FF]/12">${ch.icon}</div>
+            <div>
+              <div class="text-sm font-extrabold text-[#EBF4FF]">${loc(ch.name)}</div>
+              <div class="text-xs font-semibold text-[#4D88E8]">${loc(ch.role)}</div>
+            </div>
+          </div>
+          <p class="text-xs text-[#EBF4FF]/75 leading-relaxed">${loc(ch.need)}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderPathBar() {
+      const { c1, l2, c2, l3, end } = getActivePath();
+      const sep = state.lang === "ar" ? "←" : "→";
+      document.getElementById("path-breadcrumbs").innerHTML = `
+        <span class="px-2 py-0.5 rounded bg-[#4D88E8]/20 text-[#4D88E8]">L1</span>
+        <span class="text-[#EBF4FF]/40">${sep}</span>
+        <span class="px-2 py-0.5 rounded font-black" style="background:${tierColor(c1.score)}25;color:${tierColor(c1.score)}">+${c1.score} (${c1.outcomeId})</span>
+        <span class="text-[#EBF4FF]/40">${sep}</span>
+        <span class="px-2 py-0.5 rounded bg-[#EBF4FF]/10">${l2.id}</span>
+        <span class="text-[#EBF4FF]/40">${sep}</span>
+        <span class="px-2 py-0.5 rounded font-black" style="background:${tierColor(c2.score)}25;color:${tierColor(c2.score)}">+${c2.score} (${c2.outcomeId})</span>
+        <span class="text-[#EBF4FF]/40">${sep}</span>
+        <span class="px-2 py-0.5 rounded bg-[#EBF4FF]/10">${l3.id}</span>
+        <span class="text-[#EBF4FF]/40">${sep}</span>
+        <span class="px-2 py-0.5 rounded font-black" style="background:${bridgeColor(end.bridges)}25;color:${bridgeColor(end.bridges)}">${end.id} (+${end.l3})</span>
+      `;
+      document.getElementById("path-total-pts").textContent = `${end.total} / 9`;
+      const brEl = document.getElementById("path-bridges-badge");
+      brEl.textContent = `${end.bridges} / 3 🌉`;
+      brEl.style.color = bridgeColor(end.bridges);
+      document.getElementById("path-summary-bar").style.borderInlineStartColor = bridgeColor(end.bridges);
+    }
+
+    function renderFullTree() {
+      const { l1 } = getActivePath();
+      const isRTL = state.lang === "ar";
+      const textDir = isRTL ? "rtl" : "ltr";
+      const mapVisualIdx = (idx) => isRTL ? (2 - idx) : idx;
+
+      let svgIdle = "", svgActive = "", nodesHTML = "";
+      const yRoot = 18, hRoot = 86;
+      const yL2 = 178, hL2 = 96;
+      const yL3 = 360, hL3 = 96;
+      const yEnd = 548, hEnd = 176;
+      const xRoot = 1485;
+
+      nodesHTML += `
+        <button type="button" data-pick="root" dir="${textDir}" class="tree-node is-active" style="left:${xRoot}px;top:${yRoot}px;width:430px;height:${hRoot}px;border-color:#4D88E8;">
+          <div class="text-[11px] font-black text-[#4D88E8]">L1 • ${loc(l1.subtitle)}</div>
+          <div class="text-sm font-black text-[#EBF4FF] mt-0.5">${loc(l1.title)}</div>
+          <div class="text-[11px] text-[#EBF4FF]/75 mt-1 truncate">${loc(l1.context)}</div>
+        </button>
+      `;
+
+      l1.choices.forEach((choice1, i) => {
+        const vi = mapVisualIdx(i);
+        const xL2 = 495 + vi * 990;
+        const l2Node = GAME_DATA.nodes[choice1.nextNode];
+        const isL1Active = (i === state.selectedL1Index);
+        const col1 = tierColor(choice1.score);
+
+        const p1 = `M ${xRoot} ${yRoot + hRoot} C ${xRoot} ${yRoot + hRoot + 38}, ${xL2} ${yL2 - 38}, ${xL2} ${yL2}`;
+        const edge1 = `<path d="${p1}" class="tree-edge ${isL1Active ? 'tree-edge-active' : ''}" stroke="${col1}" stroke-width="${isL1Active ? 4 : 2}" opacity="${isL1Active ? 1 : 0.35}" />`;
+        if (isL1Active) svgActive += edge1; else svgIdle += edge1;
+
+        nodesHTML += `
+          <button type="button" data-pick="l1" data-i="${i}" dir="${textDir}" class="tree-node ${isL1Active ? 'is-active' : 'is-dimmed'}" style="left:${xL2}px;top:${yL2}px;width:300px;height:${hL2}px;border-color:${isL1Active ? col1 : col1 + '55'};">
+            <div class="flex items-center justify-between gap-1 text-[11px] font-black">
+              <span class="px-1.5 py-0.5 rounded" style="background:${col1}22;color:${col1}">+${choice1.score} ${isRTL ? "نقاط" : "pts"}</span>
+              <span class="text-[#EBF4FF]/60">${l2Node.id} (${choice1.outcomeId})</span>
+            </div>
+            <div class="text-xs font-extrabold text-[#EBF4FF] mt-1">${loc(choice1.shortLabel)}</div>
+            <div class="text-[11px] text-[#EBF4FF]/75 mt-0.5 truncate">${loc(l2Node.title)}</div>
+          </button>
+        `;
+
+        l2Node.choices.forEach((choice2, j) => {
+          const vj = mapVisualIdx(j);
+          const xL3 = (xL2 - 330) + vj * 330;
+          const l3Node = GAME_DATA.nodes[choice2.nextNode];
+          const isL2Active = isL1Active && (j === state.selectedL2Index);
+          const col2 = tierColor(choice2.score);
+
+          const p2 = `M ${xL2} ${yL2 + hL2} C ${xL2} ${yL2 + hL2 + 38}, ${xL3} ${yL3 - 38}, ${xL3} ${yL3}`;
+          const edge2 = `<path d="${p2}" class="tree-edge ${isL2Active ? 'tree-edge-active' : ''}" stroke="${col2}" stroke-width="${isL2Active ? 4 : 1.8}" opacity="${isL2Active ? 1 : 0.32}" />`;
+          if (isL2Active) svgActive += edge2; else svgIdle += edge2;
+
+          nodesHTML += `
+            <button type="button" data-pick="l2" data-i="${i}" data-j="${j}" dir="${textDir}" class="tree-node ${isL2Active ? 'is-active' : 'is-dimmed'}" style="left:${xL3}px;top:${yL3}px;width:270px;height:${hL3}px;border-color:${isL2Active ? col2 : col2 + '55'};">
+              <div class="flex items-center justify-between gap-1 text-[11px] font-black">
+                <span class="px-1.5 py-0.5 rounded" style="background:${col2}22;color:${col2}">+${choice2.score} ${isRTL ? "نقاط" : "pts"}</span>
+                <span class="text-[#EBF4FF]/60">${l3Node.id} (${choice2.outcomeId})</span>
+              </div>
+              <div class="text-xs font-extrabold text-[#EBF4FF] mt-1">${loc(choice2.shortLabel)}</div>
+              <div class="text-[11px] text-[#EBF4FF]/70 mt-0.5 truncate">${loc(l3Node.subtitle)}</div>
+            </button>
+          `;
+
+          l3Node.endings.forEach((endId, k) => {
+            const vk = mapVisualIdx(k);
+            const xEnd = (xL3 - 108) + vk * 108;
+            const eObj = GAME_DATA.endings[endId];
+            const isL3Active = isL2Active && (k === state.selectedL3Index);
+            const col3 = bridgeColor(eObj.bridges);
+
+            const p3 = `M ${xL3} ${yL3 + hL3} C ${xL3} ${yL3 + hL3 + 38}, ${xEnd} ${yEnd - 38}, ${xEnd} ${yEnd}`;
+            const edge3 = `<path d="${p3}" class="tree-edge ${isL3Active ? 'tree-edge-active' : ''}" stroke="${col3}" stroke-width="${isL3Active ? 3.8 : 1.5}" opacity="${isL3Active ? 1 : 0.3}" />`;
+            if (isL3Active) svgActive += edge3; else svgIdle += edge3;
+
+            nodesHTML += `
+              <button type="button" data-pick="l3" data-i="${i}" data-j="${j}" data-k="${k}" dir="${textDir}" class="tree-node tree-node-end ${isL3Active ? 'is-active' : 'is-dimmed'}" style="left:${xEnd}px;top:${yEnd}px;width:98px;height:${hEnd}px;padding:7px 5px;border-color:${isL3Active ? col3 : col3 + '66'};">
+                <div class="text-[11px] font-black" style="color:${col3}">${eObj.id}</div>
+                <div class="text-[10px] font-bold text-[#EBF4FF]/75">+${eObj.l3} → ${eObj.total}/9</div>
+                <div class="text-[11px] font-extrabold text-[#EBF4FF] mt-1.5 leading-snug" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${loc(eObj.title)}</div>
+                <div class="mt-2 pt-1.5 border-t border-[#EBF4FF]/15 flex items-center justify-center gap-1 text-[11px] font-black" style="color:${col3}">
+                  <span>${eObj.bridges} 🌉</span>
+                </div>
+                <div class="text-[10px] mt-1 ${eObj.status === 'verified' ? 'text-[#40BDA9]' : 'text-[#F26A44]'}">${eObj.status === 'verified' ? '✓' : '⏸'}</div>
+              </button>
+            `;
+          });
+        });
+      });
+
+      document.getElementById("tree-svg").innerHTML = svgIdle + svgActive;
+      const layer = document.getElementById("tree-nodes-layer");
+      layer.innerHTML = nodesHTML;
+      layer.querySelectorAll("[data-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const type = btn.getAttribute("data-pick");
+          if (type === "l1") state.selectedL1Index = Number(btn.getAttribute("data-i"));
+          else if (type === "l2") { state.selectedL1Index = Number(btn.getAttribute("data-i")); state.selectedL2Index = Number(btn.getAttribute("data-j")); }
+          else if (type === "l3") { state.selectedL1Index = Number(btn.getAttribute("data-i")); state.selectedL2Index = Number(btn.getAttribute("data-j")); state.selectedL3Index = Number(btn.getAttribute("data-k")); }
+          renderDynamic();
+        });
+      });
+    }
+
+    function renderReadablePath() {
+      const { l1, l2, l3 } = getActivePath();
+      const cols = [
+        {
+          stepLabel: t("l1Step"), node: l1, chosenIdx: state.selectedL1Index, levelKey: "l1",
+          items: l1.choices.map((c, idx) => ({ idx, score: c.score, label: loc(c.shortLabel), how: loc(c.howToGet), visual: loc(c.visual), debrief: loc(c.debrief) }))
+        },
+        {
+          stepLabel: t("l2Step"), node: l2, chosenIdx: state.selectedL2Index, levelKey: "l2",
+          items: l2.choices.map((c, idx) => ({ idx, score: c.score, label: loc(c.shortLabel), how: loc(c.howToGet), visual: loc(c.visual), debrief: loc(c.debrief) }))
+        },
+        {
+          stepLabel: t("l3Step"), node: l3, chosenIdx: state.selectedL3Index, levelKey: "l3",
+          items: l3.endings.map((eid, idx) => {
+            const e = GAME_DATA.endings[eid];
+            const howL3 = state.lang === "ar"
+              ? (e.l3 === 3 ? "استيفاء الخطوات الخمس بدقة: مُلّاك ومستلمون صحيحون + الشرط C أخيراً + أول موعد مؤهل + جرس إشارة أو إشعار مكتوب." : e.l3 === 1 ? "لا توجد فجوات قاتلة، لكن تم تأجيل الموعد +6 س أو اختيار المراجعة اليومية 18:00." : "فجوة قاتلة (مالك خطأ/Shared، مستلم خطأ، C ليس أخيراً، موعد مبكر، أو بدون تأكيد).")
+              : (e.l3 === 3 ? "All 5 steps exact: right owners & receivers + C last + earliest start + Bell/Written." : e.l3 === 1 ? "No critical gaps, but deferred +6h window or waited for 18:00 daily review." : "Critical gap (wrong/Shared owner, wrong receiver, C not last, early window, or NOACK).");
+            return { idx, score: e.l3, label: `${e.id}: ${loc(e.title)}`, how: howL3, visual: loc(e.visual), debrief: loc(e.debrief) };
+          })
+        }
+      ];
+
+      const grid = document.getElementById("readable-path-grid");
+      grid.innerHTML = cols.map(col => {
+        const active = col.items[col.chosenIdx];
+        const accent = tierColor(active.score);
+        return `
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 border-t-4" style="border-top-color:${accent}">
+            <div class="space-y-2">
+              <div class="text-[11px] font-black text-[#FFBC3A]">${col.stepLabel} • ${col.node.id}</div>
+              <h3 class="text-base font-extrabold text-[#EBF4FF]">${loc(col.node.title)}</h3>
+              <p class="text-xs text-[#EBF4FF]/80 leading-relaxed">${loc(col.node.context)}</p>
+              <div class="space-y-1.5 pt-1">
+                ${col.items.map(it => {
+                  const isSel = it.idx === col.chosenIdx;
+                  const c = tierColor(it.score);
+                  return `
+                    <button type="button" data-path-pick="${col.levelKey}" data-idx="${it.idx}" class="w-full text-start px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition border ${isSel ? 'bg-[#EBF4FF]/15 text-white' : 'bg-[#080828]/55 text-[#EBF4FF]/75 hover:bg-[#EBF4FF]/10'}" style="border-color:${isSel ? c : 'rgba(235,244,255,0.12)'}">
+                      <span>${it.label}</span>
+                      <span class="px-2 py-0.5 rounded font-black shrink-0" style="background:${c}22;color:${c}">+${it.score}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+            <div class="rounded-xl bg-[#080828]/70 border border-[#EBF4FF]/10 p-3 space-y-2 text-xs">
+              <div><span class="font-extrabold text-[#FFBC3A]">${t("choicesLeadLabel")}</span> <span class="text-[#EBF4FF]/90">${active.how}</span></div>
+              <div><span class="font-extrabold text-[#4D88E8]">${t("storyEffectLabel")}</span> <span class="text-[#EBF4FF]/85">${active.visual}</span></div>
+              <div><span class="font-extrabold text-[#40BDA9]">${t("learningLabel")}</span> <span class="text-[#EBF4FF]/90">${active.debrief}</span></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-path-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const lv = btn.getAttribute("data-path-pick");
+          const idx = Number(btn.getAttribute("data-idx"));
+          if (lv === "l1") state.selectedL1Index = idx;
+          else if (lv === "l2") state.selectedL2Index = idx;
+          else state.selectedL3Index = idx;
+          renderDynamic();
+        });
+      });
+    }
+
+    function renderInspector() {
+      const { c1, l2, c2, l3, end } = getActivePath();
+      const bCol = bridgeColor(end.bridges);
+      const l3Delta = { 3: [15, 15, 15], 1: [5, 3, 4], 0: [-15, -15, -15] }[end.l3];
+      const estC = clamp(c1.barImpact.c + c2.barDelta.dc + l3Delta[0]);
+      const estT = clamp(c1.barImpact.t + c2.barDelta.dt + l3Delta[1]);
+      const estR = clamp(c1.barImpact.r + c2.barDelta.dr + l3Delta[2]);
+      const l3How = state.lang === "ar"
+        ? (end.l3 === 3 ? "المُلّاك (D1 طارق، D2 نادية، D3 فيصل) + المستلمون (D1 فيصل، D2 طارق، D3 نادية) + الشرط C أخيراً + أول موعد مؤهل + جرس إشارة أو إشعار مكتوب." : end.l3 === 1 ? "خطة سليمة بدون فجوة قاتلة، لكن مع تأجيل الموعد +6 ساعات أو انتظار المراجعة اليومية 18:00." : "وجود فجوة قاتلة: مالك خاطئ/Shared، مستلم خاطئ، C قبل A أو B، موعد مبكر، أو بدون تأكيد استلام.")
+        : (end.l3 === 3 ? "Owners (D1 Tariq, D2 Nadia, D3 Faisal) + Receivers (Faisal, Tariq, Nadia) + C last + Earliest window + Bell/Written." : end.l3 === 1 ? "Valid plan with no critical gap, but +6h deferred start or 18:00 daily review wait." : "Critical gap: wrong/Shared owner, wrong receiver, C before A/B, early start, or NOACK.");
+
+      const panel = document.getElementById("inspector-panel");
+      panel.style.borderColor = `${bCol}66`;
+      panel.innerHTML = `
+        <div class="fade-in space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EBF4FF]/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-black" style="background:${bCol}22;color:${bCol}">${end.id}</span>
+              <h3 class="text-base sm:text-lg font-black text-[#EBF4FF]">${loc(end.title)}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${end.status === 'verified' ? 'bg-[#40BDA9]/20 text-[#40BDA9]' : 'bg-[#F26A44]/20 text-[#F26A44]'}">
+                ${end.status === 'verified' ? t("verifiedStatus") : t("heldStatus")}
+              </span>
+            </div>
+            <div class="text-xs sm:text-sm font-black" style="color:${bCol}">${end.total} / 9 • ${end.bridges} / 3 🌉</div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-3.5 text-xs">
+            <div class="rounded-2xl bg-[#080828]/65 border border-[#EBF4FF]/10 p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between font-black">
+                <span class="text-[#4D88E8]">${t("l1Step")}</span>
+                <span style="color:${tierColor(c1.score)}">+${c1.score}</span>
+              </div>
+              <div class="font-extrabold text-[#EBF4FF]">${loc(c1.shortLabel)}</div>
+              <div class="rounded-lg bg-[#FFBC3A]/10 border border-[#FFBC3A]/25 p-2 text-[11px] text-[#EBF4FF]/95"><strong class="text-[#FFBC3A]">${t("choicesLeadLabel")}</strong> ${loc(c1.howToGet)}</div>
+              <p class="text-[#EBF4FF]/75 leading-relaxed"><strong class="text-[#4D88E8]">${t("storyEffectLabel")}</strong> ${loc(c1.visual)}</p>
+              <p class="text-[#EBF4FF]/90 leading-relaxed pt-1 border-t border-[#EBF4FF]/10"><strong class="text-[#40BDA9]">${t("learningLabel")}</strong> ${loc(c1.debrief)}</p>
+            </div>
+
+            <div class="rounded-2xl bg-[#080828]/65 border border-[#EBF4FF]/10 p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between font-black">
+                <span class="text-[#4D88E8]">${t("l2Step")} (${l2.id})</span>
+                <span style="color:${tierColor(c2.score)}">+${c2.score}</span>
+              </div>
+              <div class="font-extrabold text-[#EBF4FF]">${loc(c2.shortLabel)}</div>
+              <div class="rounded-lg bg-[#FFBC3A]/10 border border-[#FFBC3A]/25 p-2 text-[11px] text-[#EBF4FF]/95"><strong class="text-[#FFBC3A]">${t("choicesLeadLabel")}</strong> ${loc(c2.howToGet)}</div>
+              <p class="text-[#EBF4FF]/75 leading-relaxed"><strong class="text-[#4D88E8]">${t("storyEffectLabel")}</strong> ${loc(c2.visual)}</p>
+              <p class="text-[#EBF4FF]/90 leading-relaxed pt-1 border-t border-[#EBF4FF]/10"><strong class="text-[#40BDA9]">${t("learningLabel")}</strong> ${loc(c2.debrief)}</p>
+            </div>
+
+            <div class="rounded-2xl bg-[#080828]/65 border p-3.5 space-y-1.5" style="border-color:${bCol}55">
+              <div class="flex items-center justify-between font-black">
+                <span style="color:${bCol}">${t("l3Step")} (${l3.id})</span>
+                <span style="color:${tierColor(end.l3)}">+${end.l3}</span>
+              </div>
+              <div class="font-extrabold text-[#EBF4FF]">${loc(end.completion)}</div>
+              <div class="rounded-lg bg-[#FFBC3A]/10 border border-[#FFBC3A]/25 p-2 text-[11px] text-[#EBF4FF]/95"><strong class="text-[#FFBC3A]">${t("choicesLeadLabel")}</strong> ${l3How}</div>
+              <p class="text-[#EBF4FF]/75 leading-relaxed"><strong class="text-[#4D88E8]">${t("storyEffectLabel")}</strong> ${loc(end.visual)}</p>
+              <p class="text-[#EBF4FF]/90 leading-relaxed pt-1 border-t border-[#EBF4FF]/10"><strong class="text-[#40BDA9]">${t("learningLabel")}</strong> ${loc(end.debrief)}</p>
+            </div>
+          </div>
+
+          <!-- Cumulative Story Metrics Bar for This Path -->
+          <div class="rounded-2xl bg-[#080828]/80 border border-[#EBF4FF]/12 p-3.5 space-y-2.5">
+            <div class="text-xs font-extrabold text-[#EBF4FF]/90">${t("metricsEstimateLabel")}</div>
+            <div class="grid sm:grid-cols-3 gap-3 text-xs">
+              ${[
+                { lbl: t("clarityLbl"), val: estC, c: "#4D88E8" },
+                { lbl: t("trustLbl"), val: estT, c: "#40BDA9" },
+                { lbl: t("readinessLbl"), val: estR, c: "#FFBC3A" }
+              ].map(m => `
+                <div class="space-y-1">
+                  <div class="flex justify-between font-bold">
+                    <span class="text-[#EBF4FF]/80">${m.lbl}</span>
+                    <span style="color:${m.c}">${m.val} / 100</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill" style="width:${m.val}%;background:${m.c}"></div></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMatrix() {
+      const grid = document.getElementById("matrix-grid");
+      const q = state.matrixQuery.trim().toLowerCase();
+      const items = Object.values(GAME_DATA.endings).filter(e => {
+        const matchBr = state.matrixFilter === "all" || String(e.bridges) === state.matrixFilter;
+        const matchQ = !q || `${e.id} ${loc(e.title)} ${loc(e.debrief)}`.toLowerCase().includes(q);
+        return matchBr && matchQ;
+      });
+      grid.innerHTML = items.map(e => {
+        const col = bridgeColor(e.bridges);
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-4" style="border-top-color:${col}">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-black">
+                <span style="color:${col}">${e.id} (${e.route})</span>
+                <span style="color:${col}">${e.bridges} 🌉 • ${e.total}/9</span>
+              </div>
+              <div class="text-sm font-extrabold text-[#EBF4FF]">${loc(e.title)}</div>
+              <div class="text-[11px] font-bold ${e.status === 'verified' ? 'text-[#40BDA9]' : 'text-[#F26A44]'}">${loc(e.completion)}</div>
+              <p class="text-xs text-[#EBF4FF]/75 leading-relaxed">${loc(e.debrief)}</p>
+            </div>
+            <button type="button" data-open-ending="${e.id}" class="w-full py-1.5 rounded-lg text-xs font-extrabold bg-[#EBF4FF]/10 hover:bg-[#4D88E8] text-[#EBF4FF] transition">${t("openInTree")}</button>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-open-ending]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [i, j, k] = findEndingPathIndices(btn.getAttribute("data-open-ending"));
+          state.selectedL1Index = i; state.selectedL2Index = j; state.selectedL3Index = k;
+          setViewMode("tree");
+          renderDynamic();
+        });
+      });
+    }
+
+    function syncCalculator() {
+      const { c1, c2, end } = getActivePath();
+      document.getElementById("calc-l1").value = String(c1.score);
+      document.getElementById("calc-l2").value = String(c2.score);
+      document.getElementById("calc-l3").value = String(end.l3);
+
+      const pct = ((end.total / 9) * 100).toFixed(1);
+      document.getElementById("sim-total-br").textContent = `${end.bridges} / 3`;
+      document.getElementById("sim-total-pts").textContent = `${end.total} / 9`;
+      document.getElementById("sim-pct").textContent = `${pct}%`;
+      document.getElementById("sim-end-id").textContent = end.id;
+      document.getElementById("sim-end-title").textContent = loc(end.title);
+      document.getElementById("sim-bridge-dots").innerHTML = Array.from({ length: 3 }, (_, idx) => {
+        const col = idx < end.bridges ? "#40BDA9" : "rgba(235,244,255,0.16)";
+        return `<span class="w-5 h-2 rounded-full" style="background:${col}"></span>`;
+      }).join("");
+    }
+
+    function renderRunbook() {
+      const list = document.getElementById("runbook-list");
+      let doneCount = 0;
+      list.innerHTML = GAME_DATA.runbook.map((step, idx) => {
+        const checked = Boolean(state.checkedSteps[idx]);
+        if (checked) doneCount++;
+        return `
+          <button type="button" data-step-idx="${idx}" class="glass-card rounded-2xl p-4 text-start w-full flex items-start gap-3 transition border ${checked ? 'border-[#40BDA9] bg-[#40BDA9]/10' : 'border-[#EBF4FF]/12 hover:border-[#FFBC3A]/50'}">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 font-black text-xs ${checked ? 'bg-[#40BDA9] text-[#080828]' : 'bg-[#EBF4FF]/10 text-[#FFBC3A]'}">
+              ${checked ? '✓' : step.time}
+            </div>
+            <div class="space-y-1 flex-1">
+              <div class="text-[11px] font-extrabold text-[#40BDA9]">${loc(step.tag)}</div>
+              <div class="text-sm font-extrabold text-[#EBF4FF] ${checked ? 'line-through opacity-75' : ''}">${loc(step.title)}</div>
+              <p class="text-xs text-[#EBF4FF]/80 leading-relaxed">${loc(step.action)}</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("runbook-progress-text").textContent = `${doneCount} / ${GAME_DATA.runbook.length}`;
+      list.querySelectorAll("[data-step-idx]").forEach(btn => btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-step-idx"));
+        state.checkedSteps[idx] = !state.checkedSteps[idx];
+        saveState();
+        renderRunbook();
+      }));
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const views = { tree: "tree-view-container", path: "path-view-container", matrix: "matrix-view-container" };
+      const btns = { tree: "mode-tree-btn", path: "mode-path-btn", matrix: "mode-matrix-btn" };
+      Object.entries(views).forEach(([k, id]) => document.getElementById(id).classList.toggle("hidden", k !== mode));
+      Object.entries(btns).forEach(([k, id]) => {
+        document.getElementById(id).className = k === mode
+          ? "px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-[#4D88E8] text-white"
+          : "px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-[#EBF4FF]/75 hover:text-white";
+      });
+      document.getElementById("zoom-controls").classList.toggle("hidden", mode !== "tree");
+      if (mode === "tree" && state.autoFit) fitTreeToViewport();
+    }
+
+    function renderDynamic() {
+      renderPathBar();
+      renderFullTree();
+      renderReadablePath();
+      renderMatrix();
+      renderInspector();
+      syncCalculator();
+    }
+
+    function renderAll() {
+      renderStaticI18n();
+      renderOverviewCards();
+      renderGoldenRoadmap();
+      renderModelAnswerTab();
+      renderMetricsSection();
+      renderSymbolLegend();
+      renderDynamic();
+      renderRunbook();
+      if (state.autoFit && state.viewMode === "tree") fitTreeToViewport();
+    }
+
+    // Drag-to-pan on tree viewport
+    (function initDragPan() {
+      const vp = document.getElementById("tree-viewport");
+      let isDown = false, startX = 0, startY = 0, scrollL = 0, scrollT = 0;
+      vp.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button")) return;
+        isDown = true; startX = e.pageX - vp.offsetLeft; startY = e.pageY - vp.offsetTop;
+        scrollL = vp.scrollLeft; scrollT = vp.scrollTop;
+      });
+      window.addEventListener("mouseup", () => { isDown = false; });
+      vp.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        vp.scrollLeft = scrollL - (e.pageX - vp.offsetLeft - startX);
+        vp.scrollTop = scrollT - (e.pageY - vp.offsetTop - startY);
+      });
+    })();
+
+    // Controls
+    document.getElementById("lang-toggle").addEventListener("click", () => { state.lang = state.lang === "ar" ? "en" : "ar"; renderAll(); });
+    document.querySelectorAll("[data-ma-tab]").forEach(btn => btn.addEventListener("click", () => {
+      state.maTab = btn.getAttribute("data-ma-tab");
+      renderModelAnswerTab();
+    }));
+    document.getElementById("mode-tree-btn").addEventListener("click", () => setViewMode("tree"));
+    document.getElementById("mode-path-btn").addEventListener("click", () => setViewMode("path"));
+    document.getElementById("mode-matrix-btn").addEventListener("click", () => setViewMode("matrix"));
+
+    function applyPreset(endId) {
+      const [i, j, k] = findEndingPathIndices(endId);
+      state.selectedL1Index = i; state.selectedL2Index = j; state.selectedL3Index = k;
+      renderDynamic();
+    }
+    document.getElementById("preset-golden").addEventListener("click", () => applyPreset("E27"));
+    document.getElementById("preset-recovery").addEventListener("click", () => applyPreset("E11"));
+    document.getElementById("preset-finalgap").addEventListener("click", () => applyPreset("E25"));
+    document.getElementById("preset-zero").addEventListener("click", () => applyPreset("E18"));
+
+    document.getElementById("zoom-fit").addEventListener("click", () => { state.autoFit = true; fitTreeToViewport(); });
+    document.getElementById("zoom-in").addEventListener("click", () => { state.autoFit = false; applyZoom(state.zoom + 0.15); });
+    document.getElementById("zoom-out").addEventListener("click", () => { state.autoFit = false; applyZoom(state.zoom - 0.15); });
+    document.getElementById("zoom-100").addEventListener("click", () => { state.autoFit = false; applyZoom(1.0); });
+
+    document.querySelectorAll(".matrix-filter-btn").forEach(btn => btn.addEventListener("click", () => {
+      state.matrixFilter = btn.getAttribute("data-filter");
+      document.querySelectorAll(".matrix-filter-btn").forEach(b => { b.classList.remove("bg-[#4D88E8]", "text-white"); b.classList.add("bg-[#EBF4FF]/10"); });
+      btn.classList.remove("bg-[#EBF4FF]/10"); btn.classList.add("bg-[#4D88E8]", "text-white");
+      renderMatrix();
+    }));
+    document.getElementById("matrix-search").addEventListener("input", (e) => { state.matrixQuery = e.target.value; renderMatrix(); });
+
+    ["calc-l1", "calc-l2", "calc-l3"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        selectByScores(
+          Number(document.getElementById("calc-l1").value),
+          Number(document.getElementById("calc-l2").value),
+          Number(document.getElementById("calc-l3").value)
+        );
+      });
+    });
+
+    document.getElementById("reset-runbook-btn").addEventListener("click", () => { state.checkedSteps = {}; saveState(); renderRunbook(); });
+    window.addEventListener("resize", () => { if (state.autoFit && state.viewMode === "tree") fitTreeToViewport(); });
+
+    // Animated Background Canvas
+    (function initCanvas() {
+      const canvas = document.getElementById("bg-canvas");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, particles = [], rafId = null;
+      const colors = ["#4D88E8", "#7BA8F0", "#4D88E8", "#9EC0F7"];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(54, Math.max(22, Math.floor((w * h) / 28000)));
+        particles = Array.from({ length: count }, (_, i) => ({
+          x: Math.random() * w, y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+          r: Math.random() * 2 + 1.1, c: colors[i % colors.length]
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        const g1 = ctx.createRadialGradient(w * 0.82, h * 0.14, 10, w * 0.82, h * 0.14, Math.max(w, h) * 0.45);
+        g1.addColorStop(0, "rgba(77, 136, 232, 0.13)");
+        g1.addColorStop(1, "rgba(8, 8, 40, 0)");
+        ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);
+
+        const g2 = ctx.createRadialGradient(w * 0.16, h * 0.86, 10, w * 0.16, h * 0.86, Math.max(w, h) * 0.42);
+        g2.addColorStop(0, "rgba(77, 136, 232, 0.06)");
+        g2.addColorStop(1, "rgba(8, 8, 40, 0)");
+        ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const d = Math.hypot(p.x - q.x, p.y - q.y);
+            if (d < 130) {
+              ctx.strokeStyle = `rgba(235, 244, 255, ${(1 - d / 130) * 0.08})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+            }
+          }
+          ctx.fillStyle = p.c;
+          ctx.globalAlpha = 0.22;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        rafId = requestAnimationFrame(draw);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      if (rafId) cancelAnimationFrame(rafId);
+      draw();
+    })();
+
+    renderAll();
+  </script>
+</body>
+</html>
